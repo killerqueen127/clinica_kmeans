@@ -32,7 +32,7 @@ from config import (
     MODELS_DIR,
     PERFILES_META,
     PERFILES_ORDEN,
-    RANGOS,
+    RANGOS_ENTRENAMIENTO,
 )
 import db
 
@@ -47,7 +47,7 @@ def limpiar(df):
     1. Elimina la columna `outcome` si existe.
     2. Convierte ceros biológicamente imposibles en glucosa, presión arterial y BMI a NaN
        y los imputa con la mediana.
-    3. Conserva registros dentro de los rangos fisiológicos definidos en `RANGOS`
+    3. Conserva registros dentro de los rangos fisiológicos definidos en `RANGOS_ENTRENAMIENTO`
        (evita descartar adultos mayores o pacientes de alto riesgo reales).
     Devuelve (df_limpio, estadisticas_limpieza) preservando el índice original.
     """
@@ -66,7 +66,7 @@ def limpiar(df):
 
     # Filtro por rangos fisiológicos consistentes con el formulario web
     mask = pd.Series(True, index=df.index)
-    for col, (lo, hi) in RANGOS.items():
+    for col, (lo, hi) in RANGOS_ENTRENAMIENTO.items():
         mask &= df[col].between(lo, hi)
     df_limpio = df[mask].copy()
     fuera_rango = int(len(df) - len(df_limpio))

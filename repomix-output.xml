@@ -1,0 +1,2231 @@
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: **/models, static, tests/*
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+data/
+  pima.csv
+templates/
+  base.html
+  index.html
+  modelo.html
+.gitignore
+app.py
+config.py
+db.py
+README.md
+requirements.txt
+schema.sql
+train_model.py
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".gitignore">
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+</file>
+
+<file path="requirements.txt">
+Flask>=3.0
+PyMySQL>=1.1
+scikit-learn>=1.4
+pandas>=2.0
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+joblib>=1.3
+</file>
+
+<file path="templates/base.html">
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Perfilador Metabólico{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Raleway:wght@400&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/clinica.css') }}" rel="stylesheet">
+</head>
+<body>
+  <header class="topbar" id="siteTopbar">
+    <div class="topbar__inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span>perfilador metabólico</span>
+      </a>
+
+      <div class="topbar__meta" aria-hidden="true">
+        <span>K-Means</span>
+        <span>k = 4</span>
+        <span>PCA 2D</span>
+      </div>
+
+      <nav class="nav-clinico" aria-label="Navegación principal">
+        <a href="{{ url_for('index') }}" class="{{ 'activo' if pagina == 'evaluar' }}">Evaluar paciente</a>
+        <a href="{{ url_for('pagina_modelo') }}" class="{{ 'activo' if pagina == 'modelo' }}">Modelo y validación</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">
+    <div class="editorial-container">
+      <div class="pie__grid">
+        <div>
+          <p class="pie__heading">Perfilador Metabólico</p>
+          <p class="pie__copy">
+            Herramienta de apoyo para medicina preventiva con fines académicos. Agrupa pacientes por similitud
+            de biomarcadores y no sustituye el diagnóstico ni el criterio de un profesional de la salud.
+          </p>
+        </div>
+
+        <div>
+          <p class="pie__heading">Sistema</p>
+          <ul class="pie__list">
+            <li>Aprendizaje no supervisado · K-Means (k = 4)</li>
+            <li>Proyección bidimensional · PCA</li>
+            <li>Estandarización · StandardScaler</li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="pie__heading">Navegación</p>
+          <ul class="pie__list">
+            <li><a href="{{ url_for('index') }}">Evaluación preventiva</a></li>
+            <li><a href="{{ url_for('index') }}#historial">Historial de consultas</a></li>
+            <li><a href="{{ url_for('pagina_modelo') }}">Modelo y validación</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    const topbar = document.getElementById("siteTopbar");
+    const hero = document.querySelector(".hero-editorial");
+
+    if (topbar && hero && "IntersectionObserver" in window) {
+      const heroObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            topbar.classList.toggle("topbar--solid", !entry.isIntersecting);
+          });
+        },
+        { rootMargin: "-66px 0px 0px 0px", threshold: 0 }
+      );
+      heroObs.observe(hero);
+    } else if (topbar && !hero) {
+      topbar.classList.add("topbar--solid");
+    }
+
+    if ("IntersectionObserver" in window) {
+      document.documentElement.classList.add("js-ready");
+      const reveals = document.querySelectorAll(".reveal");
+      const revObs = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
+      );
+      reveals.forEach((el) => revObs.observe(el));
+    }
+  })();
+  </script>
+</body>
+</html>
+</file>
+
+<file path="app.py">
+import csv
+import io
+import json
+import math
+import os
+import re
+from datetime import datetime
+
+import joblib
+import numpy as np
+import pandas as pd
+from flask import Flask, Response, redirect, render_template, request, url_for
+
+from config import (
+    COLORES_PERFIL,
+    ETIQUETAS,
+    FEATURES,
+    MODELS_DIR,
+    PERFILES_ORDEN,
+    PRESETS,
+    RANGOS,
+    UNIDADES,
+)
+import db
+from db import DatabaseUnavailableError
+
+app = Flask(__name__)
+
+_FOLIO_RE = re.compile(r"^[A-Za-z0-9\-_.\s]{1,40}$")
+_TOLERANCIA_COMPARATIVA = {
+    "edad": 3.0,
+    "bmi": 1.5,
+    "glucosa": 6.0,
+    "presion_arterial": 4.0,
+}
+
+
+def cargar_artefactos():
+    """Carga el scaler, K-Means, PCA y metadatos entrenados."""
+    rutas = {
+        "scaler": os.path.join(MODELS_DIR, "scaler.joblib"),
+        "modelo": os.path.join(MODELS_DIR, "modelo_kmeans.joblib"),
+        "pca": os.path.join(MODELS_DIR, "pca.joblib"),
+        "meta": os.path.join(MODELS_DIR, "perfiles.json"),
+    }
+    faltantes = [os.path.basename(p) for p in rutas.values() if not os.path.exists(p)]
+    if faltantes:
+        raise FileNotFoundError(
+            f"Faltan artefactos del modelo ({', '.join(faltantes)}). "
+            "Ejecuta primero: python train_model.py"
+        )
+    scaler_obj = joblib.load(rutas["scaler"])
+    modelo_obj = joblib.load(rutas["modelo"])
+    pca_obj = joblib.load(rutas["pca"])
+    with open(rutas["meta"], encoding="utf-8") as f:
+        meta_obj = json.load(f)
+    return scaler_obj, modelo_obj, pca_obj, meta_obj
+
+
+scaler, modelo, pca, META = cargar_artefactos()
+ORDEN = META.get("orden_perfiles", PERFILES_ORDEN)
+COLORES = META.get("colores", COLORES_PERFIL)
+CENTROIDES_POR_PERFIL = {r["perfil"]: r for r in META["resumen"]}
+
+_db_inicializada = False
+
+
+def ensure_db():
+    """Inicializa el esquema MySQL una sola vez (compatible con `flask run` y WSGI)."""
+    global _db_inicializada
+    if _db_inicializada:
+        return
+    db.init_schema()
+    _db_inicializada = True
+
+
+def validar(form):
+    """Devuelve (valores, errores) con validación de rangos fisiológicos y folio opcional."""
+    valores, errores = {}, {}
+
+    folio_raw = " ".join((form.get("folio") or "").strip().split())
+    if folio_raw:
+        if len(folio_raw) > 40:
+            errores["folio"] = "El folio no puede superar 40 caracteres."
+        elif not _FOLIO_RE.match(folio_raw):
+            errores["folio"] = "Usa solo letras, números, espacios, guiones o puntos."
+        else:
+            valores["folio"] = folio_raw
+    else:
+        valores["folio"] = None
+
+    for campo in FEATURES:
+        raw = (form.get(campo) or "").strip().replace(",", ".")
+        lo, hi = RANGOS[campo]
+        if not raw:
+            errores[campo] = "Este campo es obligatorio."
+            continue
+        try:
+            v = float(raw)
+        except ValueError:
+            errores[campo] = "Ingresa un número válido."
+            continue
+        if not math.isfinite(v) or not (lo <= v <= hi):
+            errores[campo] = f"El valor debe estar entre {lo:g} y {hi:g}."
+        else:
+            valores[campo] = v
+
+    if "edad" in valores and not valores["edad"].is_integer():
+        errores["edad"] = "La edad debe ser un número entero."
+    return valores, errores
+
+
+def proyectar_pca(valores):
+    """Proyecta un registro al espacio 2D de PCA usando el mismo scaler del modelo."""
+    x = pd.DataFrame([[float(valores[f]) for f in FEATURES]], columns=FEATURES)
+    xs = scaler.transform(x)
+    coords = pca.transform(xs)[0]
+    return {"x": round(float(coords[0]), 3), "y": round(float(coords[1]), 3)}
+
+
+def comparativa_centroide(valores, perfil):
+    """Compara los biomarcadores del paciente contra los promedios de su centroide."""
+    centroide = CENTROIDES_POR_PERFIL.get(perfil)
+    if not centroide:
+        return []
+    filas = []
+    for f in FEATURES:
+        val_pac = float(valores[f])
+        val_cen = float(centroide[f])
+        diff = round(val_pac - val_cen, 1)
+        tol = _TOLERANCIA_COMPARATIVA[f]
+        if diff > tol:
+            estado = "arriba"
+            texto_estado = "Por encima del perfil"
+        elif diff < -tol:
+            estado = "abajo"
+            texto_estado = "Por debajo del perfil"
+        else:
+            estado = "similar"
+            texto_estado = "Cercano al promedio"
+        filas.append({
+            "campo": f,
+            "etiqueta": ETIQUETAS[f],
+            "unidad": UNIDADES[f],
+            "paciente": int(val_pac) if f == "edad" else round(val_pac, 1),
+            "centroide": val_cen,
+            "diferencia": diff,
+            "estado": estado,
+            "texto_estado": texto_estado,
+        })
+    return filas
+
+
+def segmentar(valores):
+    """Asigna clúster, perfil clínico, distancia al centroide y proyección PCA 2D."""
+    x = pd.DataFrame([[float(valores[f]) for f in FEATURES]], columns=FEATURES)
+    xs = scaler.transform(x)
+    cluster = int(modelo.predict(xs)[0])
+    distancia = float(np.linalg.norm(xs - modelo.cluster_centers_[cluster]))
+    perfil = META["mapa_clusters"][str(cluster)]
+    coords_pca = pca.transform(xs)[0]
+    pca_point = {"x": round(float(coords_pca[0]), 3), "y": round(float(coords_pca[1]), 3)}
+    return cluster, perfil, distancia, pca_point
+
+
+def enriquecer_resultado(fila, pca_point=None):
+    """Adjunta descripción, recomendaciones, comparativa vs centroide y punto PCA."""
+    perfil = fila["perfil"]
+    meta_perfil = META["perfiles"].get(
+        perfil,
+        {"descripcion": "", "nivel": perfil, "recomendaciones": []},
+    )
+    posicion = ORDEN.index(perfil) if perfil in ORDEN else 0
+    return {
+        **fila,
+        **meta_perfil,
+        "posicion": posicion,
+        "pca": pca_point or proyectar_pca(fila),
+        "comparativa": comparativa_centroide(fila, perfil),
+    }
+
+
+def guardar(valores, cluster, perfil, distancia):
+    ensure_db()
+    conn = db.get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO historial_segmentacion
+                   (folio,edad,bmi,glucosa,presion_arterial,cluster,perfil,distancia_centroide)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (
+                    valores.get("folio"),
+                    int(valores["edad"]),
+                    valores["bmi"],
+                    valores["glucosa"],
+                    valores["presion_arterial"],
+                    cluster,
+                    perfil,
+                    round(distancia, 4),
+                ),
+            )
+            nuevo_id = cur.lastrowid
+        conn.commit()
+        return nuevo_id
+    finally:
+        conn.close()
+
+
+def consulta_por_id(cid):
+    ensure_db()
+    conn = db.get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM historial_segmentacion WHERE id=%s", (cid,))
+            return cur.fetchone()
+    finally:
+        conn.close()
+
+
+def _construir_filtro_sql(q="", perfil_filtro=""):
+    clausulas, params = [], []
+    if perfil_filtro and perfil_filtro in ORDEN:
+        clausulas.append("perfil = %s")
+        params.append(perfil_filtro)
+    q_limpio = (q or "").strip()
+    if q_limpio:
+        like = f"%{q_limpio}%"
+        clausulas.append(
+            "(COALESCE(folio, '') LIKE %s OR perfil LIKE %s "
+            "OR CAST(id AS CHAR) LIKE %s "
+            "OR DATE_FORMAT(fecha, '%%d/%%m/%%Y %%H:%%i') LIKE %s)"
+        )
+        params.extend([like, like, like, like])
+    where_sql = (" WHERE " + " AND ".join(clausulas)) if clausulas else ""
+    return where_sql, params
+
+
+def historial(limite=20, pagina=1, q="", perfil_filtro=""):
+    ensure_db()
+    pagina = max(1, int(pagina))
+    offset = (pagina - 1) * limite
+    where_sql, params = _construir_filtro_sql(q, perfil_filtro)
+
+    conn = db.get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) AS n FROM historial_segmentacion")
+            total = int(cur.fetchone()["n"])
+
+            cur.execute(f"SELECT COUNT(*) AS n FROM historial_segmentacion{where_sql}", params)
+            total_filtrado = int(cur.fetchone()["n"])
+
+            total_paginas = max(1, math.ceil(total_filtrado / limite))
+            if pagina > total_paginas:
+                pagina = total_paginas
+                offset = (pagina - 1) * limite
+
+            cur.execute(
+                f"SELECT * FROM historial_segmentacion{where_sql} "
+                "ORDER BY id DESC LIMIT %s OFFSET %s",
+                [*params, limite, offset],
+            )
+            filas = cur.fetchall()
+            return {
+                "filas": filas,
+                "total": total,
+                "total_filtrado": total_filtrado,
+                "pagina": pagina,
+                "total_paginas": total_paginas,
+                "limite": limite,
+            }
+    finally:
+        conn.close()
+
+
+def cargar_historial_seguro(pagina=1, q="", perfil_filtro=""):
+    try:
+        return historial(pagina=pagina, q=q, perfil_filtro=perfil_filtro), None
+    except DatabaseUnavailableError as exc:
+        vacio = {
+            "filas": [],
+            "total": 0,
+            "total_filtrado": 0,
+            "pagina": 1,
+            "total_paginas": 1,
+            "limite": 20,
+        }
+        return vacio, str(exc)
+
+
+@app.context_processor
+def globales():
+    return {
+        "ORDEN": ORDEN,
+        "COLORES": COLORES,
+        "RANGOS": RANGOS,
+        "ETIQUETAS": ETIQUETAS,
+        "UNIDADES": UNIDADES,
+        "PRESETS": PRESETS,
+        "PCA_META": {
+            "centroides": META.get("pca_centroides", []),
+            "limites": META.get("pca_limites", {}),
+            "puntos": META.get("pca_puntos", []),
+            "varianza": META.get("varianza_pca", [0, 0]),
+            "orden": ORDEN,
+            "colores": [COLORES[p] for p in ORDEN],
+        },
+    }
+
+
+@app.route("/", methods=["GET"])
+def index():
+    q = (request.args.get("q") or "").strip()
+    perfil_filtro = (request.args.get("perfil") or "").strip()
+    pagina_hist = request.args.get("page", default=1, type=int) or 1
+
+    resultado = None
+    db_error = None
+    cid = request.args.get("consulta", type=int)
+    if cid:
+        try:
+            fila = consulta_por_id(cid)
+            if fila:
+                resultado = enriquecer_resultado(fila)
+        except DatabaseUnavailableError as exc:
+            db_error = str(exc)
+
+    hist, err_hist = cargar_historial_seguro(
+        pagina=pagina_hist, q=q, perfil_filtro=perfil_filtro
+    )
+    db_error = db_error or err_hist
+
+    return render_template(
+        "index.html",
+        resultado=resultado,
+        hist=hist,
+        q=q,
+        perfil_filtro=perfil_filtro,
+        valores={},
+        errores={},
+        db_error=db_error,
+        pagina="evaluar",
+    )
+
+
+@app.route("/evaluar", methods=["POST"])
+def evaluar():
+    valores, errores = validar(request.form)
+    if errores:
+        hist, db_error = cargar_historial_seguro()
+        return (
+            render_template(
+                "index.html",
+                resultado=None,
+                hist=hist,
+                q="",
+                perfil_filtro="",
+                valores=request.form,
+                errores=errores,
+                db_error=db_error,
+                pagina="evaluar",
+            ),
+            400,
+        )
+
+    cluster, perfil, distancia, pca_point = segmentar(valores)
+    try:
+        nuevo_id = guardar(valores, cluster, perfil, distancia)
+        return redirect(url_for("index", consulta=nuevo_id) + "#resultado")
+    except DatabaseUnavailableError as exc:
+        # Degradación elegante: muestra el perfil calculado aunque MySQL no esté disponible
+        fila_temporal = {
+            "id": None,
+            "folio": valores.get("folio"),
+            "edad": int(valores["edad"]),
+            "bmi": valores["bmi"],
+            "glucosa": valores["glucosa"],
+            "presion_arterial": valores["presion_arterial"],
+            "cluster": cluster,
+            "perfil": perfil,
+            "distancia_centroide": round(distancia, 4),
+            "fecha": datetime.now(),
+            "sin_guardar": True,
+        }
+        hist_vacio = {
+            "filas": [],
+            "total": 0,
+            "total_filtrado": 0,
+            "pagina": 1,
+            "total_paginas": 1,
+            "limite": 20,
+        }
+        return render_template(
+            "index.html",
+            resultado=enriquecer_resultado(fila_temporal, pca_point=pca_point),
+            hist=hist_vacio,
+            q="",
+            perfil_filtro="",
+            valores=request.form,
+            errores={},
+            db_error=f"Perfil calculado, pero no se pudo guardar en MySQL. {exc}",
+            pagina="evaluar",
+        )
+
+
+@app.route("/historial/exportar", methods=["GET"])
+def exportar_historial():
+    q = (request.args.get("q") or "").strip()
+    perfil_filtro = (request.args.get("perfil") or "").strip()
+    where_sql, params = _construir_filtro_sql(q, perfil_filtro)
+
+    try:
+        ensure_db()
+        conn = db.get_conn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    f"SELECT id, folio, fecha, edad, bmi, glucosa, presion_arterial, "
+                    f"cluster, perfil, distancia_centroide "
+                    f"FROM historial_segmentacion{where_sql} ORDER BY id DESC",
+                    params,
+                )
+                filas = cur.fetchall()
+        finally:
+            conn.close()
+    except DatabaseUnavailableError as exc:
+        return Response(f"No se pudo exportar el historial: {exc}", status=503, mimetype="text/plain")
+
+    buffer = io.StringIO()
+    buffer.write("\ufeff")  # BOM UTF-8 para compatibilidad con Excel en español
+    writer = csv.writer(buffer)
+    writer.writerow([
+        "ID", "Folio", "Fecha", "Edad", "BMI", "Glucosa",
+        "Presion_Diastolica", "Cluster", "Perfil", "Distancia_Centroide",
+    ])
+    for f in filas:
+        fecha_txt = f["fecha"].strftime("%Y-%m-%d %H:%M:%S") if hasattr(f["fecha"], "strftime") else str(f["fecha"])
+        writer.writerow([
+            f["id"],
+            f.get("folio") or "",
+            fecha_txt,
+            f["edad"],
+            f["bmi"],
+            f["glucosa"],
+            f["presion_arterial"],
+            f["cluster"],
+            f["perfil"],
+            f["distancia_centroide"],
+        ])
+
+    return Response(
+        buffer.getvalue(),
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=historial_metabolico.csv"},
+    )
+
+
+@app.route("/modelo")
+def pagina_modelo():
+    return render_template("modelo.html", meta=META, pagina="modelo")
+
+
+if __name__ == "__main__":
+    try:
+        ensure_db()
+    except DatabaseUnavailableError as exc:
+        print(f"[AVISO] MySQL no disponible al iniciar: {exc}")
+    debug_mode = os.getenv("FLASK_DEBUG", "0").lower() in ("1", "true", "yes")
+    app.run(debug=debug_mode)
+</file>
+
+<file path="config.py">
+import os
+
+DB_CONFIG = {
+    "host": os.getenv("MYSQL_HOST", "localhost"),
+    "port": int(os.getenv("MYSQL_PORT", "3306")),
+    "user": os.getenv("MYSQL_USER", "root"),
+    "password": os.getenv("MYSQL_PASSWORD", ""),
+    "database": os.getenv("MYSQL_DB", "clinica_metabolica"),
+    "charset": "utf8mb4",
+}
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODELS_DIR = os.path.join(BASE_DIR, "models")
+IMG_DIR = os.path.join(BASE_DIR, "static", "img")
+CSV_PIMA = os.path.join(BASE_DIR, "data", "pima.csv")
+SCHEMA_SQL = os.path.join(BASE_DIR, "schema.sql")
+
+FEATURES = ["edad", "bmi", "glucosa", "presion_arterial"]
+
+# Rangos fisiológicos aceptados tanto en limpieza como en el formulario (min, max)
+RANGOS = {
+    "edad": (18, 90),
+    "bmi": (12.0, 60.0),
+    "glucosa": (50.0, 300.0),
+    "presion_arterial": (40.0, 140.0),
+}
+
+ETIQUETAS = {
+    "edad": "Edad",
+    "bmi": "Índice de masa corporal (BMI)",
+    "glucosa": "Glucosa en sangre",
+    "presion_arterial": "Presión arterial diastólica",
+}
+
+UNIDADES = {
+    "edad": "años",
+    "bmi": "kg/m²",
+    "glucosa": "mg/dL",
+    "presion_arterial": "mm Hg",
+}
+
+# Orden creciente de riesgo metabólico (validado por centroides y prevalencia post-hoc)
+PERFILES_ORDEN = [
+    "Metabolismo Óptimo",
+    "Riesgo Hipertensivo y Sobrepeso",
+    "Resistencia Glucémica Temprana",
+    "Seguimiento Prioritario",
+]
+
+COLORES_PERFIL = {
+    "Metabolismo Óptimo": "#2E9C7A",
+    "Riesgo Hipertensivo y Sobrepeso": "#E0A526",
+    "Resistencia Glucémica Temprana": "#D9622B",
+    "Seguimiento Prioritario": "#B3261E",
+}
+
+# Definición única de perfiles, niveles y recomendaciones alineada con los centroides reales
+PERFILES_META = {
+    "Metabolismo Óptimo": {
+        "descripcion": (
+            "Población más joven con los valores más bajos de glucosa, presión arterial y BMI "
+            "dentro de la cohorte; menor carga metabólica relativa."
+        ),
+        "nivel": "Seguimiento rutinario",
+        "recomendaciones": [
+            "Mantener al menos 150 minutos semanales de actividad física aeróbica moderada.",
+            "Conservar una alimentación variada, rica en fibra y baja en azúcares añadidos para evitar ganancia de peso.",
+            "Repetir tamizaje preventivo de glucosa, peso y presión arterial una vez al año.",
+        ],
+    },
+    "Riesgo Hipertensivo y Sobrepeso": {
+        "descripcion": (
+            "Adultos jóvenes con sobrepeso u obesidad y presión diastólica elevada, "
+            "manteniendo aún niveles moderados de glucosa."
+        ),
+        "nivel": "Seguimiento preventivo",
+        "recomendaciones": [
+            "Reducir el consumo de sodio (menos de 5 g de sal al día) y alimentos ultraprocesados.",
+            "Iniciar plan gradual de reducción de peso (5–10 % en 6 meses) con acompañamiento nutricional.",
+            "Monitorear la presión arterial en casa semanalmente y llevar bitácora a consulta.",
+        ],
+    },
+    "Resistencia Glucémica Temprana": {
+        "descripcion": (
+            "Adultos de mayor edad con elevación glucémica sostenida, presión en límite superior "
+            "y sobrepeso u obesidad moderada: riesgo cardiometabólico intermedio-alto."
+        ),
+        "nivel": "Seguimiento reforzado",
+        "recomendaciones": [
+            "Reducir bebidas azucaradas y harinas refinadas; priorizar carbohidratos de bajo índice glucémico.",
+            "Realizar caminatas de 30 minutos después de las comidas principales y ejercicios de fuerza 2 veces por semana.",
+            "Solicitar glucosa en ayunas, hemoglobina glucosilada (HbA1c) y perfil lipídico cada 6 meses.",
+        ],
+    },
+    "Seguimiento Prioritario": {
+        "descripcion": (
+            "Combinación de hiperglucemia marcada con obesidad severa y presión arterial elevada: "
+            "mayor riesgo metabólico global del conjunto."
+        ),
+        "nivel": "Seguimiento prioritario",
+        "recomendaciones": [
+            "Agendar valoración médica integral prioritaria en las próximas semanas.",
+            "Solicitar estudios complementarios: HbA1c, perfil lipídico, función renal y valoración cardiovascular.",
+            "Implementar plan intensivo supervisado de nutrición, actividad física adaptada y control mensual.",
+        ],
+    },
+}
+
+# Casos clínicos de prueba rápida (verificados contra el modelo K-Means)
+PRESETS = [
+    {"etiqueta": "Óptimo", "folio": "DEMO-01", "edad": 24, "bmi": 22.4, "glucosa": 88, "presion_arterial": 64},
+    {"etiqueta": "Hipertensivo", "folio": "DEMO-02", "edad": 31, "bmi": 35.5, "glucosa": 102, "presion_arterial": 82},
+    {"etiqueta": "Glucémico", "folio": "DEMO-03", "edad": 54, "bmi": 29.8, "glucosa": 138, "presion_arterial": 80},
+    {"etiqueta": "Prioritario", "folio": "DEMO-04", "edad": 35, "bmi": 39.5, "glucosa": 172, "presion_arterial": 82},
+]
+</file>
+
+<file path="db.py">
+try:
+    import pymysql
+    from pymysql import MySQLError
+except ImportError:  # pragma: no cover - permite ejecutar pruebas o --sin-mysql sin PyMySQL
+    pymysql = None
+
+    class MySQLError(Exception):
+        pass
+
+
+from config import DB_CONFIG, SCHEMA_SQL
+
+
+class DatabaseUnavailableError(RuntimeError):
+    """Error unificado cuando PyMySQL no está instalado o MySQL no responde."""
+
+
+def get_conn(with_db=True):
+    if pymysql is None:
+        raise DatabaseUnavailableError(
+            "PyMySQL no está instalado. Ejecuta: pip install -r requirements.txt"
+        )
+    cfg = dict(DB_CONFIG)
+    if not with_db:
+        cfg.pop("database")
+    try:
+        return pymysql.connect(cursorclass=pymysql.cursors.DictCursor, **cfg)
+    except MySQLError as exc:
+        raise DatabaseUnavailableError(f"No se pudo conectar a MySQL: {exc}") from exc
+
+
+def init_schema():
+    """Crea la base, tablas y aplica migraciones ligeras compatibles si faltan columnas."""
+    with open(SCHEMA_SQL, encoding="utf-8") as f:
+        statements = [s.strip() for s in f.read().split(";") if s.strip()]
+
+    conn = get_conn(with_db=False)
+    try:
+        with conn.cursor() as cur:
+            for st in statements:
+                lineas = [ln for ln in st.splitlines() if not ln.strip().startswith("--")]
+                sql = "\n".join(lineas).strip()
+                if sql:
+                    cur.execute(sql)
+
+            # Migración segura para instalaciones previas sin la columna `folio`
+            cur.execute(
+                """SELECT COUNT(*) AS n
+                   FROM information_schema.COLUMNS
+                   WHERE TABLE_SCHEMA = %s
+                     AND TABLE_NAME = 'historial_segmentacion'
+                     AND COLUMN_NAME = 'folio'""",
+                (DB_CONFIG["database"],),
+            )
+            if cur.fetchone()["n"] == 0:
+                cur.execute(
+                    "ALTER TABLE historial_segmentacion "
+                    "ADD COLUMN folio VARCHAR(40) NULL DEFAULT NULL AFTER id"
+                )
+        conn.commit()
+    except MySQLError as exc:
+        raise DatabaseUnavailableError(f"Error al inicializar el esquema MySQL: {exc}") from exc
+    finally:
+        conn.close()
+</file>
+
+<file path="README.md">
+# Perfilador Metabólico (Proyecto 2: Salud Pública, K-Means + MySQL + Flask)
+
+Agrupa historiales biométricos sin etiquetas diagnósticas (aprendizaje 100 % no supervisado) en 4 perfiles de seguimiento preventivo y asigna a cada nuevo paciente su clúster, comparativa frente al centroide, posición en el plano PCA y recomendaciones de hábitos saludables.
+
+## Estructura
+- `config.py`         configuración centralizada (BD, rangos fisiológicos, perfiles, colores y casos de prueba)
+- `schema.sql`        base `clinica_metabolica` con `dataset_historico` e `historial_segmentacion` (incluye folio anónimo opcional e índices)
+- `db.py`             conexión PyMySQL, inicialización automática de esquema y migración segura
+- `train_model.py`    limpieza no supervisada, carga a MySQL, escalado, métricas ($k=2..10$), K-Means, PCA 2D y exportación `joblib`
+- `app.py`            Flask: validación, inferencia, proyección PCA individual, comparativa vs centroide, búsqueda/paginación y exportación CSV
+- `models/`           `scaler.joblib`, `modelo_kmeans.joblib`, `pca.joblib`, `perfiles.json`
+- `static/img/`       `codo_silueta.png`, `pca_clusters.png`
+- `data/pima.csv`     Pima Indians Diabetes (se elimina `outcome` antes de cargar a MySQL)
+- `tests/`            pruebas unitarias y de integración Flask (`unittest`)
+
+## Ejecución
+1. Tener MySQL corriendo. Si tu usuario/contraseña no son `root` / vacío:
+   ```powershell
+   $env:MYSQL_USER="root"
+   $env:MYSQL_PASSWORD="tu_clave"
+   ```
+2. Instalar dependencias y entrenar:
+   ```powershell
+   pip install -r requirements.txt
+   python train_model.py
+   ```
+   *(crea la base y tablas automáticamente; `--sin-mysql` permite entrenar sin MySQL para pruebas locales)*
+3. Levantar la aplicación web:
+   ```powershell
+   python app.py
+   ```
+   *(usa `$env:FLASK_DEBUG="1"` si deseas recarga automática en desarrollo)*  
+   Abrir http://127.0.0.1:5000
+
+4. Ejecutar pruebas automatizadas:
+   ```powershell
+   python -m unittest discover -s tests -v
+   ```
+
+## Decisiones técnicas
+- **Variables:** edad, BMI, glucosa en sangre y presión arterial diastólica (sin columna `outcome`).
+- **Preprocesamiento:** ceros biológicamente imposibles en glucosa, presión arterial y BMI se reemplazan por `NaN` y se imputan con la mediana. Se filtran únicamente registros fuera de rangos fisiológicos extremos (consistentes con el formulario web), conservando adultos mayores y casos reales de alto riesgo.
+- **Escalado y clustering:** `StandardScaler` seguido de `KMeans(n_clusters=4, n_init=20)`. Se reportan Inercia (Codo), Silueta, Davies-Bouldin y Calinski-Harabasz.
+- **Etiquetado determinista:** los clústeres se asignan a los 4 perfiles de riesgo mediante asignación húngara sobre los centroides estandarizados, ordenados de menor a mayor carga metabólica (`Metabolismo Óptimo` -> `Riesgo Hipertensivo y Sobrepeso` -> `Resistencia Glucémica Temprana` -> `Seguimiento Prioritario`).
+- **Visualización PCA:** `PCA(n_components=2)` se utiliza exclusivamente para proyectar los clústeres y ubicar a cada paciente evaluado en el plano 2D.
+</file>
+
+<file path="schema.sql">
+-- Esquema MySQL: Perfilamiento Metabólico Preventivo
+CREATE DATABASE IF NOT EXISTS clinica_metabolica
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE clinica_metabolica;
+
+-- Dataset histórico limpio (sin columna de diagnóstico / outcome)
+CREATE TABLE IF NOT EXISTS dataset_historico (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  edad INT NOT NULL,
+  bmi DECIMAL(5,2) NOT NULL,
+  glucosa DECIMAL(6,2) NOT NULL,
+  presion_arterial DECIMAL(6,2) NOT NULL
+) ENGINE=InnoDB;
+
+-- Cada consulta hecha desde la web
+CREATE TABLE IF NOT EXISTS historial_segmentacion (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  folio VARCHAR(40) NULL DEFAULT NULL,
+  edad INT NOT NULL,
+  bmi DECIMAL(5,2) NOT NULL,
+  glucosa DECIMAL(6,2) NOT NULL,
+  presion_arterial DECIMAL(6,2) NOT NULL,
+  cluster TINYINT NOT NULL,
+  perfil VARCHAR(80) NOT NULL,
+  distancia_centroide DECIMAL(8,4) NOT NULL,
+  fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_historial_perfil (perfil),
+  INDEX idx_historial_folio (folio),
+  INDEX idx_historial_fecha (fecha)
+) ENGINE=InnoDB;
+</file>
+
+<file path="train_model.py">
+"""
+Entrenamiento no supervisado: Perfilamiento Metabólico Preventivo.
+Pasos: limpieza -> MySQL -> escalado -> codo + silueta + DBI/CH -> K-Means -> PCA -> joblib.
+Uso:  python train_model.py            (carga a MySQL y entrena)
+      python train_model.py --sin-mysql (solo entrena, útil para pruebas sin BD)
+"""
+import json
+import os
+import sys
+
+import joblib
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy.optimize import linear_sum_assignment
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+from sklearn.metrics import (
+    calinski_harabasz_score,
+    davies_bouldin_score,
+    silhouette_score,
+)
+from sklearn.preprocessing import StandardScaler
+
+from config import (
+    COLORES_PERFIL,
+    CSV_PIMA,
+    FEATURES,
+    IMG_DIR,
+    MODELS_DIR,
+    PERFILES_META,
+    PERFILES_ORDEN,
+    RANGOS,
+)
+import db
+
+K_FINAL = 4          # perfiles de negocio definidos en el proyecto
+RANDOM_STATE = 42
+TEAL, INK = "#0F5C63", "#16282B"
+
+
+def limpiar(df):
+    """
+    Preprocesa el dataset de forma estrictamente no supervisada:
+    1. Elimina la columna `outcome` si existe.
+    2. Convierte ceros biológicamente imposibles en glucosa, presión arterial y BMI a NaN
+       y los imputa con la mediana.
+    3. Conserva registros dentro de los rangos fisiológicos definidos en `RANGOS`
+       (evita descartar adultos mayores o pacientes de alto riesgo reales).
+    Devuelve (df_limpio, estadisticas_limpieza) preservando el índice original.
+    """
+    n_crudo = int(len(df))
+    df = df.drop(columns=["outcome"], errors="ignore")
+    df = df[FEATURES].copy()
+
+    ceros_imputados = {}
+    for col in ["glucosa", "presion_arterial", "bmi"]:
+        ceros_imputados[col] = int((df[col] == 0).sum())
+        df[col] = df[col].replace(0, np.nan)
+
+    total_nulos = int(df.isna().sum().sum())
+    medianas = df.median()
+    df = df.fillna(medianas)
+
+    # Filtro por rangos fisiológicos consistentes con el formulario web
+    mask = pd.Series(True, index=df.index)
+    for col, (lo, hi) in RANGOS.items():
+        mask &= df[col].between(lo, hi)
+    df_limpio = df[mask].copy()
+    fuera_rango = int(len(df) - len(df_limpio))
+
+    stats = {
+        "n_crudo": n_crudo,
+        "ceros_imputados": ceros_imputados,
+        "total_ceros_imputados": total_nulos,
+        "fuera_rango_eliminados": fuera_rango,
+        "n_final": int(len(df_limpio)),
+        "medianas_imputacion": {k: round(float(v), 2) for k, v in medianas.items()},
+    }
+    print(
+        f"Crudos: {n_crudo} | ceros imputados: {total_nulos} ({ceros_imputados}) | "
+        f"fuera de rango fisiológico: {fuera_rango} | filas finales: {len(df_limpio)}"
+    )
+    return df_limpio, stats
+
+
+def cargar_mysql(df):
+    db.init_schema()
+    conn = db.get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("TRUNCATE TABLE dataset_historico")
+            cur.executemany(
+                "INSERT INTO dataset_historico (edad,bmi,glucosa,presion_arterial) VALUES (%s,%s,%s,%s)",
+                [tuple(float(v) for v in r) for r in df[FEATURES].itertuples(index=False)],
+            )
+        conn.commit()
+        print(f"{len(df)} registros cargados en MySQL (dataset_historico).")
+    finally:
+        conn.close()
+
+
+def leer_desde_mysql():
+    conn = db.get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT edad,bmi,glucosa,presion_arterial FROM dataset_historico ORDER BY id ASC"
+            )
+            return pd.DataFrame(cur.fetchall(), dtype=float)[FEATURES]
+    finally:
+        conn.close()
+
+
+def justificar_k(X, rango=range(2, 11)):
+    inercias, siluetas, dbis, chis = [], [], [], []
+    ks = list(rango)
+    for k in ks:
+        km = KMeans(n_clusters=k, n_init=20, random_state=RANDOM_STATE).fit(X)
+        inercias.append(float(km.inertia_))
+        siluetas.append(float(silhouette_score(X, km.labels_)))
+        dbis.append(float(davies_bouldin_score(X, km.labels_)))
+        chis.append(float(calinski_harabasz_score(X, km.labels_)))
+
+    fig, ax = plt.subplots(1, 3, figsize=(13.5, 4.2))
+    ax[0].plot(ks, inercias, "o-", color=TEAL, lw=2)
+    ax[0].axvline(K_FINAL, color="#B3261E", ls="--", lw=1.2)
+    ax[0].set(title="Método del Codo (Inercia)", xlabel="k", ylabel="Inercia (menor es mejor)")
+
+    ax[1].plot(ks, siluetas, "s-", color=TEAL, lw=2)
+    ax[1].axvline(K_FINAL, color="#B3261E", ls="--", lw=1.2)
+    ax[1].set(title="Coeficiente de Silueta", xlabel="k", ylabel="Silueta (mayor es mejor)")
+
+    ax[2].plot(ks, dbis, "^-", color=TEAL, lw=2)
+    ax[2].axvline(K_FINAL, color="#B3261E", ls="--", lw=1.2)
+    ax[2].set(title="Índice Davies-Bouldin", xlabel="k", ylabel="DBI (menor es mejor)")
+
+    for a in ax:
+        a.grid(alpha=0.25)
+        a.set_xticks(ks)
+    fig.tight_layout()
+    fig.savefig(os.path.join(IMG_DIR, "codo_silueta.png"), dpi=150)
+    plt.close(fig)
+
+    tabla = [
+        {
+            "k": k,
+            "inercia": round(i, 2),
+            "silueta": round(s, 4),
+            "davies_bouldin": round(d, 4),
+            "calinski_harabasz": round(c, 1),
+        }
+        for k, i, s, d, c in zip(ks, inercias, siluetas, dbis, chis)
+    ]
+    print("\n k |  inercia | silueta | davies_b | calinski_h")
+    for t in tabla:
+        print(
+            f"{t['k']:>2} | {t['inercia']:>8} | {t['silueta']:>7} | "
+            f"{t['davies_bouldin']:>8} | {t['calinski_harabasz']:>10}"
+        )
+    return tabla
+
+
+def nombrar_clusters(centros_z):
+    """
+    Asigna cada clúster a su perfil clínico en `PERFILES_ORDEN` mediante asignación húngara
+    sobre los centroides estandarizados (z-scores de edad, bmi, glucosa, presion_arterial).
+    """
+    edad, bmi, glu, pa = centros_z.T
+    score = np.vstack([
+        -(edad + bmi + glu + pa),                         # Metabolismo Óptimo: todo bajo
+        0.8 * pa + 0.6 * bmi - 1.2 * glu - 0.5 * edad,    # Riesgo Hipertensivo y Sobrepeso: PA+BMI altos, glucosa baja
+        1.2 * edad + 0.5 * glu + 0.5 * pa - 0.5 * bmi,    # Resistencia Glucémica Temprana: mayor edad + glucosa/PA elevadas
+        1.5 * glu + 1.2 * bmi + 0.4 * pa,                 # Seguimiento Prioritario: hiperglucemia severa + obesidad marcada
+    ])  # filas = perfiles en PERFILES_ORDEN, columnas = clústeres
+    perfil_idx, cluster_idx = linear_sum_assignment(-score)
+    return {int(c): PERFILES_ORDEN[p] for p, c in zip(perfil_idx, cluster_idx)}
+
+
+def main():
+    sin_mysql = "--sin-mysql" in sys.argv
+    os.makedirs(MODELS_DIR, exist_ok=True)
+    os.makedirs(IMG_DIR, exist_ok=True)
+
+    cols = [
+        "embarazos", "glucosa", "presion_arterial", "pliegue",
+        "insulina", "bmi", "pedigri", "edad", "outcome",
+    ]
+    crudo = pd.read_csv(CSV_PIMA, header=None, names=cols)
+    # `outcome` se guarda aparte SOLO para auditoría académica post-hoc (jamás entra a MySQL ni al modelo)
+    outcome_audit = crudo["outcome"].copy()
+
+    df_limpio, stats_limpieza = limpiar(crudo)
+    outcome_alineado = outcome_audit.loc[df_limpio.index].reset_index(drop=True)
+    df_sin_indice = df_limpio.reset_index(drop=True)
+
+    if sin_mysql:
+        datos = df_sin_indice
+    else:
+        cargar_mysql(df_sin_indice)
+        datos = leer_desde_mysql()
+
+    scaler = StandardScaler()
+    X = scaler.fit_transform(datos[FEATURES])
+
+    tabla_k = justificar_k(X)
+
+    modelo = KMeans(n_clusters=K_FINAL, n_init=20, random_state=RANDOM_STATE).fit(X)
+    sil = float(silhouette_score(X, modelo.labels_))
+    dbi = float(davies_bouldin_score(X, modelo.labels_))
+    chi = float(calinski_harabasz_score(X, modelo.labels_))
+    print(
+        f"\nModelo final k={K_FINAL} | silueta={sil:.4f} | "
+        f"DBI={dbi:.4f} | CH={chi:.1f} | inercia={modelo.inertia_:.2f}"
+    )
+
+    mapa = nombrar_clusters(modelo.cluster_centers_)
+    centros = scaler.inverse_transform(modelo.cluster_centers_)
+    conteos = np.bincount(modelo.labels_, minlength=K_FINAL)
+    total_pacientes = int(len(datos))
+
+    resumen = []
+    for c in range(K_FINAL):
+        mask_c = modelo.labels_ == c
+        prev_posthoc = round(float(outcome_alineado[mask_c].mean() * 100), 1)
+        resumen.append({
+            "cluster": c,
+            "perfil": mapa[c],
+            "pacientes": int(conteos[c]),
+            "porcentaje": round(float(conteos[c]) / total_pacientes * 100, 1),
+            "prevalencia_posthoc": prev_posthoc,
+            **{f: round(float(centros[c][i]), 1) for i, f in enumerate(FEATURES)},
+        })
+    resumen.sort(key=lambda r: PERFILES_ORDEN.index(r["perfil"]))
+
+    # PCA (n_components=2) únicamente para proyección y visualización
+    pca = PCA(n_components=2, random_state=RANDOM_STATE)
+    P = pca.fit_transform(X)
+    Pc = pca.transform(modelo.cluster_centers_)
+
+    fig, ax = plt.subplots(figsize=(7.8, 5.6))
+    for perfil in PERFILES_ORDEN:
+        c = next(k for k, v in mapa.items() if v == perfil)
+        col = COLORES_PERFIL[perfil]
+        m = modelo.labels_ == c
+        ax.scatter(
+            P[m, 0], P[m, 1], s=18, alpha=0.55, color=col,
+            label=f"{perfil} (n={conteos[c]})",
+        )
+        ax.scatter(
+            Pc[c, 0], Pc[c, 1], marker="X", s=220, color=col,
+            edgecolor=INK, lw=1.6, zorder=5,
+        )
+    var_pc1 = round(float(pca.explained_variance_ratio_[0]) * 100, 1)
+    var_pc2 = round(float(pca.explained_variance_ratio_[1]) * 100, 1)
+    var_total = round(float(pca.explained_variance_ratio_.sum()) * 100, 1)
+    ax.set(
+        xlabel=f"Componente 1 ({var_pc1:.1f}% varianza)",
+        ylabel=f"Componente 2 ({var_pc2:.1f}% varianza)",
+        title="Proyección PCA de los perfiles metabólicos (X = centroides)",
+    )
+    ax.grid(alpha=0.25)
+    ax.legend(fontsize=8.5, frameon=False, loc="best")
+    fig.tight_layout()
+    fig.savefig(os.path.join(IMG_DIR, "pca_clusters.png"), dpi=150)
+    plt.close(fig)
+
+    # Datos ligeros de PCA para graficar al nuevo paciente en tiempo real en la web
+    orden_idx = {nombre: i for i, nombre in enumerate(PERFILES_ORDEN)}
+    pca_puntos = [
+        [round(float(P[i, 0]), 2), round(float(P[i, 1]), 2), orden_idx[mapa[int(modelo.labels_[i])]]]
+        for i in range(len(P))
+    ]
+    pca_centroides = [
+        {
+            "cluster": c,
+            "perfil": mapa[c],
+            "orden": orden_idx[mapa[c]],
+            "x": round(float(Pc[c, 0]), 3),
+            "y": round(float(Pc[c, 1]), 3),
+        }
+        for c in range(K_FINAL)
+    ]
+    pca_centroides.sort(key=lambda d: d["orden"])
+    pca_limites = {
+        "xmin": round(float(P[:, 0].min()) - 0.4, 2),
+        "xmax": round(float(P[:, 0].max()) + 0.4, 2),
+        "ymin": round(float(P[:, 1].min()) - 0.4, 2),
+        "ymax": round(float(P[:, 1].max()) + 0.4, 2),
+    }
+
+    joblib.dump(scaler, os.path.join(MODELS_DIR, "scaler.joblib"))
+    joblib.dump(modelo, os.path.join(MODELS_DIR, "modelo_kmeans.joblib"))
+    joblib.dump(pca, os.path.join(MODELS_DIR, "pca.joblib"))
+
+    with open(os.path.join(MODELS_DIR, "perfiles.json"), "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "mapa_clusters": {str(k): v for k, v in mapa.items()},
+                "orden_perfiles": PERFILES_ORDEN,
+                "colores": COLORES_PERFIL,
+                "perfiles": PERFILES_META,
+                "resumen": resumen,
+                "tabla_k": tabla_k,
+                "k_final": K_FINAL,
+                "silueta_final": round(sil, 4),
+                "davies_bouldin_final": round(dbi, 4),
+                "calinski_harabasz_final": round(chi, 1),
+                "inercia_final": round(float(modelo.inertia_), 2),
+                "varianza_pca": [var_pc1, var_pc2],
+                "varianza_total_pca": var_total,
+                "n_registros": total_pacientes,
+                "limpieza": stats_limpieza,
+                "pca_centroides": pca_centroides,
+                "pca_limites": pca_limites,
+                "pca_puntos": pca_puntos,
+            },
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+    print("\nCentroides desescalados (y validación externa post-hoc con outcome excluido del entrenamiento):")
+    print(pd.DataFrame(resumen).to_string(index=False))
+    print("\nArchivos guardados en /models y /static/img")
+
+
+if __name__ == "__main__":
+    main()
+</file>
+
+<file path="templates/index.html">
+{% extends "base.html" %}
+{% block contenido %}
+
+<!-- Full-Bleed Iridescent Liquid Hero -->
+<section class="hero-editorial">
+  <div class="hero-iridescence" aria-hidden="true">
+    <div class="hero-iridescence__blob hero-iridescence__blob--sage"></div>
+    <div class="hero-iridescence__blob hero-iridescence__blob--amber"></div>
+    <div class="hero-iridescence__blob hero-iridescence__blob--oxblood"></div>
+  </div>
+
+  <div class="hero-editorial__content">
+    <span class="hero-eyebrow">Medicina preventiva · Segmentación <span style="white-space: nowrap;">K-Means</span></span>
+    <h1 class="hero-title">Evaluación metabólica preventiva</h1>
+    <p class="hero-sub">
+      Registra los biomarcadores del paciente para ubicarlo en uno de los cuatro perfiles de seguimiento clínico.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ '#resultado' if resultado else '#evaluacion' }}" class="pill-btn pill-btn--ghost-dark">
+        {{ 'Ver resultado activo' if resultado else 'Registrar biomarcadores' }}
+      </a>
+      <a href="{{ url_for('pagina_modelo') }}" class="pill-btn pill-btn--ghost-dark">
+        Validación K-Means y PCA
+      </a>
+    </div>
+  </div>
+
+  <a href="{{ '#resultado' if resultado else '#evaluacion' }}" class="scroll-badge" aria-label="Desplazar hacia la evaluación">
+    <svg class="scroll-badge__ring" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <path id="scrollCirclePath" d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
+      </defs>
+      <text fill="currentColor" font-size="8.2" letter-spacing="2.8" font-family="Inter, sans-serif">
+        <textPath href="#scrollCirclePath" textLength="222" lengthAdjust="spacing">DESLIZAR · EVALUAR · DESLIZAR · </textPath>
+      </text>
+    </svg>
+    <svg class="scroll-badge__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 2.5v10.5M3.5 9L8 13.5 12.5 9" stroke="currentColor" stroke-width="1.2"/>
+    </svg>
+  </a>
+</section>
+
+<!-- Band 1: Evaluation Workspace (Paper) -->
+<section class="band band-light" id="evaluacion">
+  <div class="editorial-container">
+    <div class="section-header-row reveal">
+      <div>
+        <span class="section-kicker">01 · Diagnóstico preventivo</span>
+        <h2 class="heading-whisper">Perfilamiento clínico</h2>
+      </div>
+      <a href="{{ url_for('pagina_modelo') }}" class="pill-btn pill-btn--ghost-light pill-btn--sm">
+        Ver validación K-Means y PCA &rarr;
+      </a>
+    </div>
+
+    {% if db_error %}
+    <div class="alerta-db reveal" role="alert">
+      <strong>Aviso de base de datos:</strong> {{ db_error }}
+    </div>
+    {% endif %}
+
+    <div class="workspace-grid">
+      <!-- Left Column: Patient Form -->
+      <section class="editorial-block reveal">
+        <div class="editorial-block__head">
+          <h3 class="editorial-block__title">Ficha del paciente</h3>
+          <button type="button" class="text-action text-action--muted" id="btnLimpiar">Limpiar</button>
+        </div>
+
+        <!-- Quick clinical presets -->
+        <div class="presets-block">
+          <span class="ayuda">Autocompletar caso clínico de prueba</span>
+          <div class="presets-grid" role="group" aria-label="Casos de prueba">
+            {% for p in PRESETS %}
+            <button type="button" class="pill-btn pill-btn--ghost-light pill-btn--xs preset-btn"
+                    data-folio="{{ p.folio }}"
+                    data-edad="{{ p.edad }}"
+                    data-bmi="{{ p.bmi }}"
+                    data-glucosa="{{ p.glucosa }}"
+                    data-pa="{{ p.presion_arterial }}">{{ p.etiqueta }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <form method="post" action="{{ url_for('evaluar') }}" id="formEvaluacion" novalidate>
+          <!-- Anonymous optional folio -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="form-label" for="folio">Folio / código anónimo <span class="ayuda">(opcional)</span></label>
+            </div>
+            <input type="text" maxlength="40"
+                   class="editorial-input {{ 'is-invalid' if errores.get('folio') }}"
+                   id="folio" name="folio"
+                   placeholder="Ej. EXP-2048 o PAC-015"
+                   value="{{ valores.get('folio', '') }}">
+            <div class="invalid-feedback" id="err_folio">{{ errores.get('folio', '') }}</div>
+            <div class="field-help">Identificador no nominal para dar seguimiento longitudinal en el historial.</div>
+          </div>
+
+          {% set campos = [
+            ('edad', 'años', '1'),
+            ('bmi', 'kg/m²', '0.1'),
+            ('glucosa', 'mg/dL', '0.1'),
+            ('presion_arterial', 'mm Hg', '0.1')
+          ] %}
+          {% for campo, unidad, paso in campos %}
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="form-label" for="{{ campo }}">{{ ETIQUETAS[campo] }}</label>
+              <span class="pill-tag" id="badge_{{ campo }}"></span>
+            </div>
+            <div class="input-row {{ 'has-error' if errores.get(campo) }}">
+              <input type="number" inputmode="decimal" step="{{ paso }}"
+                     min="{{ RANGOS[campo][0] }}" max="{{ RANGOS[campo][1] }}"
+                     class="editorial-input {{ 'is-invalid' if errores.get(campo) }}"
+                     id="{{ campo }}" name="{{ campo }}" required
+                     placeholder="Ej. {{ '32' if campo == 'edad' else ('26.5' if campo == 'bmi' else ('105' if campo == 'glucosa' else '74')) }}"
+                     value="{{ valores.get(campo, '') }}">
+              <span class="input-unit">{{ unidad }}</span>
+            </div>
+            <div class="invalid-feedback" id="err_{{ campo }}">{{ errores.get(campo, '') }}</div>
+            {% if campo == 'presion_arterial' %}
+            <div class="field-help">Solo presión <strong>diastólica</strong> (valor inferior de la toma, ej. 70–80). Rango: {{ '%g' % RANGOS[campo][0] }} a {{ '%g' % RANGOS[campo][1] }} {{ unidad }}.</div>
+            {% else %}
+            <div class="field-help">Rango admitido: {{ '%g' % RANGOS[campo][0] }} a {{ '%g' % RANGOS[campo][1] }} {{ unidad }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+
+          <div class="form-submit-wrap">
+            <button type="submit" class="pill-btn pill-btn--solid pill-btn--block" id="btnSubmit">Asignar perfil</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Result / Empty State -->
+      <div id="resultado" class="reveal">
+        {% if resultado %}
+        {% set color = COLORES.get(resultado.perfil, '#000000') %}
+        <section class="resultado-panel">
+          <div class="resultado-cabecera">
+            <div>
+              <div class="resultado-meta">
+                {% if resultado.sin_guardar %}
+                  Evaluación calculada sin persistencia en MySQL
+                {% else %}
+                  Perfil asignado en la consulta #{{ resultado.id }}
+                {% endif %}
+                {% if resultado.folio %}
+                  · Folio <strong class="folio-tag">{{ resultado.folio }}</strong>
+                {% endif %}
+              </div>
+              <h2 class="perfil-nombre">{{ resultado.perfil }}</h2>
+              <p class="perfil-descripcion">{{ resultado.descripcion }}</p>
+            </div>
+            <button type="button" class="pill-btn pill-btn--ghost-light pill-btn--sm" id="btnCopiar" title="Copiar plan preventivo">
+              Copiar plan
+            </button>
+          </div>
+
+          <!-- Evaluated biomarkers summary -->
+          <div class="biomarcadores-row" id="resumenBiomarcadores"
+               data-folio="{{ resultado.folio or '' }}"
+               data-edad="{{ resultado.edad }}"
+               data-bmi="{{ '%.1f' % resultado.bmi }}"
+               data-glucosa="{{ '%.0f' % resultado.glucosa }}"
+               data-pa="{{ '%.0f' % resultado.presion_arterial }}"
+               data-nivel="{{ resultado.nivel }}">
+            <span class="pill-tag pill-tag--ink">Edad: {{ resultado.edad }} años</span>
+            <span class="pill-tag pill-tag--ink">BMI: {{ '%.1f' % resultado.bmi }} kg/m²</span>
+            <span class="pill-tag pill-tag--ink">Glucosa: {{ '%.0f' % resultado.glucosa }} mg/dL</span>
+            <span class="pill-tag pill-tag--ink">Presión diastólica: {{ '%.0f' % resultado.presion_arterial }} mm Hg</span>
+          </div>
+
+          <!-- 4-tier monochrome scale -->
+          <div class="escala" role="img" aria-label="Posición en la escala de seguimiento">
+            {% for nombre in ORDEN %}
+            <div class="tramo {{ 'activo' if loop.index0 == resultado.posicion }}">
+              <span class="tramo__index">0{{ loop.index }}</span>
+              <span class="barra"></span>
+              <span class="tramo-nombre">{{ nombre }}</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Key metrics pair -->
+          <div class="metric-pair">
+            <div class="metric-cell">
+              <span class="dato-etq">Nivel de seguimiento</span>
+              <span class="dato-valor dato-valor--text">{{ resultado.nivel }}</span>
+            </div>
+            <div class="metric-cell">
+              <span class="dato-etq">Distancia al centroide</span>
+              <span class="dato-valor">{{ '%.2f' % resultado.distancia_centroide }}</span>
+              <span class="ayuda">Clúster {{ resultado.cluster }}. Un valor menor indica mayor cercanía al perfil típico.</span>
+            </div>
+          </div>
+
+          <!-- Patient vs centroid comparison -->
+          {% if resultado.comparativa %}
+          <h3 class="subseccion">Comparativa frente al promedio de su perfil</h3>
+          <div class="table-scroll">
+            <table class="tabla-clinica">
+              <thead>
+                <tr>
+                  <th>Biomarcador</th>
+                  <th class="num">Paciente</th>
+                  <th class="num">Centroide</th>
+                  <th class="num">Diferencia</th>
+                  <th>Referencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in resultado.comparativa %}
+                <tr>
+                  <td>{{ c.etiqueta }}</td>
+                  <td class="num"><strong>{{ c.paciente }}</strong> <span class="ayuda">{{ c.unidad }}</span></td>
+                  <td class="num">{{ c.centroide }}</td>
+                  <td class="num">{{ '%+.1f' % c.diferencia }}</td>
+                  <td><span class="delta-pill delta-{{ c.estado }}">{{ c.texto_estado }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% endif %}
+
+          <!-- Interactive PCA 2D projection -->
+          {% if resultado.pca %}
+          <h3 class="subseccion">Ubicación en el plano PCA (2D)</h3>
+          <div class="pca-box">
+            <canvas id="pcaPacienteCanvas" class="pca-canvas"
+                    aria-label="Proyección bidimensional PCA mostrando los cuatro clústeres y la ubicación del paciente evaluado"></canvas>
+            <div class="pca-leyenda">
+              {% for nombre in ORDEN %}
+              <span class="pca-leyenda-item">
+                <span class="punto" style="margin-right: 0; background: {{ COLORES[nombre] }}"></span>{{ nombre }}
+              </span>
+              {% endfor %}
+              <span class="pca-leyenda-item">
+                <span class="pca-estrella"></span><strong>Paciente evaluado</strong> (PC1: {{ '%.2f' % resultado.pca.x }}, PC2: {{ '%.2f' % resultado.pca.y }})
+              </span>
+            </div>
+          </div>
+          <script id="pcaDatosJson" type="application/json">{{ {"meta": PCA_META, "paciente": resultado.pca, "colorPaciente": color} | tojson }}</script>
+          {% endif %}
+
+          <h3 class="subseccion">Recomendaciones de hábitos</h3>
+          <ul class="recomendaciones" id="listaRecomendaciones">
+            {% for r in resultado.recomendaciones %}<li>{{ r }}</li>{% endfor %}
+          </ul>
+        </section>
+        {% else %}
+        <section class="resultado-panel resultado-panel--vacio vacio">
+          <span class="section-kicker">Esperando biomarcadores</span>
+          <h2 class="perfil-nombre">Sin evaluación activa</h2>
+          <p class="perfil-descripcion">
+            Completa la ficha o elige un <strong>caso de prueba</strong> y selecciona <strong>Asignar perfil</strong>.
+            Aquí verás el perfil preventivo asignado, la comparativa contra su centroide, su ubicación en el plano PCA y las recomendaciones de hábitos.
+          </p>
+          <div class="escala">
+            {% for nombre in ORDEN %}
+            <div class="tramo">
+              <span class="tramo__index">0{{ loop.index }}</span>
+              <span class="barra"></span>
+              <span class="tramo-nombre">{{ nombre }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Band 2: Consultation History (Paper) -->
+<hr class="editorial-rule">
+<section class="band band-light" id="historial">
+  <div class="editorial-container reveal">
+    <div class="history-header">
+      <div>
+        <span class="section-kicker">02 · Seguimiento longitudinal</span>
+        <h2 class="heading-whisper">Historial de consultas</h2>
+        <p class="ayuda" style="margin-top: 10px;">
+          {% if q or perfil_filtro %}
+            {{ hist.total_filtrado }} coincidencia(s) de {{ hist.total }} registro(s) en MySQL.
+          {% else %}
+            {{ hist.total }} registro(s) en MySQL.
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="history-toolbar">
+        <form method="get" action="{{ url_for('index') }}#historial" class="history-filter-form">
+          <select name="perfil" class="editorial-select editorial-select--sm history-select" aria-label="Filtrar por perfil">
+            <option value="">Todos los perfiles</option>
+            {% for nombre in ORDEN %}
+            <option value="{{ nombre }}" {{ 'selected' if perfil_filtro == nombre }}>{{ nombre }}</option>
+            {% endfor %}
+          </select>
+          <input type="search" name="q" value="{{ q }}" class="editorial-input editorial-input--sm history-search"
+                 placeholder="Folio, fecha o ID...">
+          <button type="submit" class="pill-btn pill-btn--ghost-light pill-btn--sm">Buscar</button>
+          {% if q or perfil_filtro %}
+          <a href="{{ url_for('index') }}#historial" class="text-action text-action--muted">Limpiar</a>
+          {% endif %}
+        </form>
+        {% if hist.total > 0 %}
+        <a href="{{ url_for('exportar_historial', q=q, perfil=perfil_filtro) }}"
+           class="pill-btn pill-btn--ghost-light pill-btn--sm" title="Descargar historial en CSV">
+          Exportar CSV
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if hist.filas %}
+    <div class="table-scroll">
+      <table class="tabla-clinica" id="tablaHistorial">
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Folio</th><th class="num">Edad</th><th class="num">BMI</th>
+            <th class="num">Glucosa</th><th class="num">Presión</th>
+            <th>Perfil</th><th class="num">Clúster</th><th class="num">Distancia</th>
+            <th class="num">Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in hist.filas %}
+          <tr class="{{ 'fila-actual' if resultado and resultado.id == f.id }}">
+            <td>{{ f.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{% if f.folio %}<span class="folio-tag">{{ f.folio }}</span>{% else %}<span class="ayuda">—</span>{% endif %}</td>
+            <td class="num">{{ f.edad }}</td>
+            <td class="num">{{ '%.1f' % f.bmi }}</td>
+            <td class="num">{{ '%.0f' % f.glucosa }}</td>
+            <td class="num">{{ '%.0f' % f.presion_arterial }}</td>
+            <td><span class="punto" style="background: {{ COLORES.get(f.perfil, '#6d6d6d') }}"></span>{{ f.perfil }}</td>
+            <td class="num">{{ f.cluster }}</td>
+            <td class="num">{{ '%.2f' % f.distancia_centroide }}</td>
+            <td class="num">
+              <a href="{{ url_for('index', consulta=f.id, q=q or None, perfil=perfil_filtro or None, page=hist.pagina if hist.pagina > 1 else None) }}#resultado"
+                 class="text-action">Ver &rarr;</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if hist.total_paginas > 1 %}
+    <div class="paginacion-clinica">
+      <span>Página {{ hist.pagina }} de {{ hist.total_paginas }} (mostrando {{ hist.filas|length }} de {{ hist.total_filtrado }})</span>
+      <div class="paginacion-botones">
+        <a class="pill-btn pill-btn--ghost-light pill-btn--xs {{ 'disabled' if hist.pagina <= 1 }}"
+           aria-disabled="{{ 'true' if hist.pagina <= 1 else 'false' }}"
+           href="{{ url_for('index', page=hist.pagina - 1, q=q or None, perfil=perfil_filtro or None) }}#historial">&larr; Anterior</a>
+        <a class="pill-btn pill-btn--ghost-light pill-btn--xs {{ 'disabled' if hist.pagina >= hist.total_paginas }}"
+           aria-disabled="{{ 'true' if hist.pagina >= hist.total_paginas else 'false' }}"
+           href="{{ url_for('index', page=hist.pagina + 1, q=q or None, perfil=perfil_filtro or None) }}#historial">Siguiente &rarr;</a>
+      </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="ayuda" style="padding-top: 8px;">
+      {% if q or perfil_filtro %}
+        No se encontraron consultas con los filtros aplicados.
+      {% else %}
+        Aún no hay consultas. La primera evaluación quedará registrada aquí automáticamente.
+      {% endif %}
+    </p>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Band 3: Full-Bleed Obsidian Editorial Band -->
+<section class="band band-dark">
+  <div class="editorial-container reveal">
+    <div class="editorial-feature-grid">
+      <div>
+        <span class="section-kicker">03 · Arquitectura estadística</span>
+        <h2 class="heading-whisper">Cuatro perfiles descubiertos sin etiquetas diagnósticas.</h2>
+      </div>
+      <div class="editorial-feature-actions">
+        <p class="editorial-lead">
+          Explora cómo se estandarizaron los biomarcadores, la selección de k = 4 mediante inercia, silueta y Davies-Bouldin, y la proyección bidimensional PCA.
+        </p>
+        <a href="{{ url_for('pagina_modelo') }}" class="pill-btn pill-btn--ghost-dark">
+          Explorar modelo y validación &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const campos = ["edad", "bmi", "glucosa", "presion_arterial"];
+  const folioInput = document.getElementById("folio");
+
+  // 1. Live clinical orientation tags
+  function actualizarBadge(id, val) {
+    const badge = document.getElementById("badge_" + id);
+    if (!badge) return;
+    if (isNaN(val) || val === "") { badge.textContent = ""; return; }
+
+    let texto = "";
+    if (id === "edad") {
+      if (val < 30) texto = "Adulto joven";
+      else if (val < 60) texto = "Adulto";
+      else texto = "Adulto mayor";
+    } else if (id === "bmi") {
+      if (val < 18.5) texto = "Bajo peso";
+      else if (val < 25) texto = "Normopeso";
+      else if (val < 30) texto = "Sobrepeso";
+      else texto = "Obesidad";
+    } else if (id === "glucosa") {
+      if (val < 100) texto = "Normal";
+      else if (val < 126) texto = "Elevada";
+      else texto = "Rango alto";
+    } else if (id === "presion_arterial") {
+      if (val < 80) texto = "Normal";
+      else if (val < 90) texto = "Limítrofe";
+      else texto = "Alta";
+    }
+    badge.textContent = texto;
+  }
+
+  function marcarError(input, tieneError, mensaje) {
+    const errDiv = document.getElementById("err_" + input.id);
+    const wrap = input.closest(".input-row");
+    input.classList.toggle("is-invalid", tieneError);
+    if (wrap) wrap.classList.toggle("has-error", tieneError);
+    if (errDiv) errDiv.textContent = mensaje || "";
+  }
+
+  // 2. Live validation synced with server rules
+  function validarInput(input, exigirValor = false) {
+    const raw = input.value.trim();
+    const min = parseFloat(input.min);
+    const max = parseFloat(input.max);
+
+    if (raw === "") {
+      actualizarBadge(input.id, "");
+      if (exigirValor) {
+        marcarError(input, true, "Este campo es obligatorio.");
+        return false;
+      }
+      marcarError(input, false, "");
+      return true;
+    }
+
+    const val = parseFloat(raw);
+    actualizarBadge(input.id, val);
+
+    if (isNaN(val) || !isFinite(val)) {
+      marcarError(input, true, "Ingresa un número válido.");
+      return false;
+    }
+    if (val < min || val > max) {
+      marcarError(input, true, `El valor debe estar entre ${min} y ${max}.`);
+      return false;
+    }
+    if (input.id === "edad" && !Number.isInteger(val)) {
+      marcarError(input, true, "La edad debe ser un número entero.");
+      return false;
+    }
+    marcarError(input, false, "");
+    return true;
+  }
+
+  function validarFolio() {
+    if (!folioInput) return true;
+    const raw = folioInput.value.trim();
+    if (!raw) {
+      marcarError(folioInput, false, "");
+      return true;
+    }
+    if (!/^[A-Za-z0-9\-_.\s]{1,40}$/.test(raw)) {
+      marcarError(folioInput, true, "Usa solo letras, números, espacios, guiones o puntos (máx. 40).");
+      return false;
+    }
+    marcarError(folioInput, false, "");
+    return true;
+  }
+
+  campos.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", () => validarInput(el, false));
+      if (el.value) actualizarBadge(id, parseFloat(el.value));
+    }
+  });
+  if (folioInput) folioInput.addEventListener("input", validarFolio);
+
+  // 3. Preset buttons
+  const presetBtns = document.querySelectorAll(".preset-btn");
+  presetBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      presetBtns.forEach(b => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+
+      if (folioInput) { folioInput.value = btn.dataset.folio || ""; validarFolio(); }
+      const mapa = {
+        edad: btn.dataset.edad,
+        bmi: btn.dataset.bmi,
+        glucosa: btn.dataset.glucosa,
+        presion_arterial: btn.dataset.pa
+      };
+      Object.entries(mapa).forEach(([k, v]) => {
+        const input = document.getElementById(k);
+        if (input) { input.value = v; validarInput(input, true); }
+      });
+    });
+  });
+
+  // 4. Clear form button
+  const btnLimpiar = document.getElementById("btnLimpiar");
+  if (btnLimpiar) {
+    btnLimpiar.addEventListener("click", () => {
+      presetBtns.forEach(b => b.classList.remove("is-active"));
+      if (folioInput) { folioInput.value = ""; validarFolio(); }
+      campos.forEach(id => {
+        const input = document.getElementById(id);
+        if (input) {
+          input.value = "";
+          marcarError(input, false, "");
+          actualizarBadge(id, "");
+        }
+      });
+    });
+  }
+
+  // 5. Prevent double submission & validate before submit
+  const form = document.getElementById("formEvaluacion");
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      let ok = validarFolio();
+      campos.forEach(id => {
+        const input = document.getElementById(id);
+        if (!validarInput(input, true)) ok = false;
+      });
+      if (!ok) {
+        e.preventDefault();
+        return;
+      }
+      const btn = document.getElementById("btnSubmit");
+      btn.disabled = true;
+      btn.textContent = "Calculando perfil...";
+    });
+  }
+
+  // 6. Copy recommendations with HTTP fallback
+  const btnCopiar = document.getElementById("btnCopiar");
+  if (btnCopiar) {
+    btnCopiar.addEventListener("click", async () => {
+      const perfil = document.querySelector(".perfil-nombre")?.textContent.trim() || "";
+      const bio = document.getElementById("resumenBiomarcadores")?.dataset || {};
+      const items = Array.from(document.querySelectorAll("#listaRecomendaciones li"))
+        .map(li => "- " + li.textContent.trim()).join("\n");
+      const lineas = [
+        bio.folio ? `Folio: ${bio.folio}` : null,
+        `Perfil Preventivo: ${perfil} (${bio.nivel || ""})`,
+        `Biomarcadores: Edad ${bio.edad} años | BMI ${bio.bmi} kg/m² | Glucosa ${bio.glucosa} mg/dL | Presión diastólica ${bio.pa} mm Hg`,
+        "Recomendaciones:",
+        items
+      ].filter(Boolean).join("\n");
+
+      let copiado = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(lineas);
+          copiado = true;
+        }
+      } catch (_) {}
+
+      if (!copiado) {
+        const ta = document.createElement("textarea");
+        ta.value = lineas;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { copiado = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      btnCopiar.textContent = copiado ? "Plan copiado" : "No disponible";
+      setTimeout(() => btnCopiar.textContent = "Copiar plan", 2000);
+    });
+  }
+
+  // 7. HiDPI PCA Canvas (Editorial monochrome grid + cluster data points)
+  const pcaScript = document.getElementById("pcaDatosJson");
+  const canvas = document.getElementById("pcaPacienteCanvas");
+  if (pcaScript && canvas) {
+    const payload = JSON.parse(pcaScript.textContent);
+    const { meta, paciente, colorPaciente } = payload;
+
+    function dibujarPCA() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const pad = { l: 44, r: 18, t: 16, b: 32 };
+
+      const xmin = Math.min(meta.limites.xmin, paciente.x - 0.5);
+      const xmax = Math.max(meta.limites.xmax, paciente.x + 0.5);
+      const ymin = Math.min(meta.limites.ymin, paciente.y - 0.5);
+      const ymax = Math.max(meta.limites.ymax, paciente.y + 0.5);
+
+      const mapX = x => pad.l + ((x - xmin) / (xmax - xmin)) * (W - pad.l - pad.r);
+      const mapY = y => H - pad.b - ((y - ymin) / (ymax - ymin)) * (H - pad.t - pad.b);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Hairline monochrome grid
+      ctx.strokeStyle = "#ECECEC";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const gx = pad.l + (i / 4) * (W - pad.l - pad.r);
+        const gy = pad.t + (i / 4) * (H - pad.t - pad.b);
+        ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, H - pad.b); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(W - pad.r, gy); ctx.stroke();
+      }
+
+      // Origin axes
+      if (xmin < 0 && xmax > 0) {
+        const x0 = mapX(0);
+        ctx.strokeStyle = "#CCCCCC";
+        ctx.beginPath(); ctx.moveTo(x0, pad.t); ctx.lineTo(x0, H - pad.b); ctx.stroke();
+      }
+      if (ymin < 0 && ymax > 0) {
+        const y0 = mapY(0);
+        ctx.strokeStyle = "#CCCCCC";
+        ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(W - pad.r, y0); ctx.stroke();
+      }
+
+      // Cohort scatter points
+      for (const [px, py, idx] of meta.puntos) {
+        ctx.fillStyle = meta.colores[idx] + "58";
+        ctx.beginPath();
+        ctx.arc(mapX(px), mapY(py), 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Centroids (crisp obsidian crosshairs with cluster core)
+      for (const c of meta.centroides) {
+        const cx = mapX(c.x), cy = mapY(c.y);
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, cy - 5); ctx.lineTo(cx + 5, cy + 5);
+        ctx.moveTo(cx + 5, cy - 5); ctx.lineTo(cx - 5, cy + 5);
+        ctx.stroke();
+
+        ctx.strokeStyle = meta.colores[c.orden];
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, cy - 5); ctx.lineTo(cx + 5, cy + 5);
+        ctx.moveTo(cx + 5, cy - 5); ctx.lineTo(cx - 5, cy + 5);
+        ctx.stroke();
+      }
+
+      // Evaluated patient marker (high-contrast obsidian halo)
+      const ux = mapX(paciente.x), uy = mapY(paciente.y);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath(); ctx.arc(ux, uy, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.fillStyle = colorPaciente;
+      ctx.beginPath(); ctx.arc(ux, uy, 4.2, 0, Math.PI * 2); ctx.fill();
+
+      // Axis labels
+      ctx.fillStyle = "#6D6D6D";
+      ctx.font = '11px "Inter", system-ui, sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText(`PC1 (${meta.varianza[0]}% varianza)`, pad.l + (W - pad.l - pad.r) / 2, H - 8);
+      ctx.save();
+      ctx.translate(14, pad.t + (H - pad.t - pad.b) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(`PC2 (${meta.varianza[1]}%)`, 0, 0);
+      ctx.restore();
+    }
+
+    dibujarPCA();
+    window.addEventListener("resize", dibujarPCA);
+  }
+});
+</script>
+{% endblock %}
+</file>
+
+<file path="templates/modelo.html">
+{% extends "base.html" %}
+{% block titulo %}Modelo y validación · Perfilador Metabólico{% endblock %}
+{% block contenido %}
+
+<!-- Full-Bleed Iridescent Liquid Hero -->
+<section class="hero-editorial hero-editorial--compact">
+  <div class="hero-iridescence" aria-hidden="true">
+    <div class="hero-iridescence__blob hero-iridescence__blob--sage"></div>
+    <div class="hero-iridescence__blob hero-iridescence__blob--amber"></div>
+    <div class="hero-iridescence__blob hero-iridescence__blob--oxblood"></div>
+  </div>
+
+  <div class="hero-editorial__content">
+    <span class="hero-eyebrow">Aprendizaje no supervisado · k = {{ meta.k_final }}</span>
+    <h1 class="hero-title hero-title--wide">Modelo y validación</h1>
+    <p class="hero-sub">
+      Cómo se construyeron los perfiles con K-Means, sin etiquetas diagnósticas, y cómo se validó la segmentación con k = {{ meta.k_final }}.
+    </p>
+    <div class="hero-actions">
+      <a href="#preprocesamiento" class="pill-btn pill-btn--ghost-dark">Ver métricas del modelo</a>
+      <a href="{{ url_for('index') }}" class="pill-btn pill-btn--ghost-dark">&larr; Volver a evaluar</a>
+    </div>
+  </div>
+
+  <a href="#preprocesamiento" class="scroll-badge" aria-label="Desplazar hacia los datos y preprocesamiento">
+    <svg class="scroll-badge__ring" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <path id="scrollCircleModelo" d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
+      </defs>
+      <text fill="currentColor" font-size="8.2" letter-spacing="2.8" font-family="Inter, sans-serif">
+        <textPath href="#scrollCircleModelo" textLength="222" lengthAdjust="spacing">DESLIZAR · VALIDAR · DESLIZAR · </textPath>
+      </text>
+    </svg>
+    <svg class="scroll-badge__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 2.5v10.5M3.5 9L8 13.5 12.5 9" stroke="currentColor" stroke-width="1.2"/>
+    </svg>
+  </a>
+</section>
+
+<!-- Band 1: Data & Preprocessing (Paper) -->
+<section class="band band-light" id="preprocesamiento">
+  <div class="editorial-container reveal">
+    <div class="section-header-row">
+      <div>
+        <span class="section-kicker">01 · Cohorte y métricas globales</span>
+        <h2 class="heading-whisper">Datos y preprocesamiento</h2>
+      </div>
+      <span class="ayuda">Dataset Pima · 4 biomarcadores estandarizados</span>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <span class="dato-etq">Pacientes en el modelo</span>
+        <span class="kpi-card__num">{{ meta.n_registros }}</span>
+        {% if meta.limpieza %}
+        <span class="ayuda">de {{ meta.limpieza.n_crudo }} registros iniciales</span>
+        {% endif %}
+      </div>
+
+      <div class="kpi-card">
+        <span class="dato-etq">Silueta (k = {{ meta.k_final }})</span>
+        <span class="kpi-card__num">{{ meta.silueta_final }}</span>
+        <span class="ayuda">Mayor es mejor</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="dato-etq">Davies-Bouldin</span>
+        <span class="kpi-card__num">{{ meta.davies_bouldin_final }}</span>
+        <span class="ayuda">Menor es mejor</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="dato-etq">Calinski-Harabasz</span>
+        <span class="kpi-card__num">{{ meta.calinski_harabasz_final }}</span>
+        <span class="ayuda">Inercia: {{ meta.inercia_final }}</span>
+      </div>
+    </div>
+
+    <ul class="recomendaciones">
+      <li>
+        <span>Dataset <em>Pima Indians Diabetes</em> con la columna <code>outcome</code> eliminada antes de cargar los datos a MySQL (aprendizaje 100 % no supervisado).</span>
+      </li>
+      <li>
+        <span>
+          Ceros biológicamente imposibles tratados como nulos e imputados con la mediana
+          {% if meta.limpieza %}
+          (<strong>{{ meta.limpieza.total_ceros_imputados }}</strong> valores en total:
+          {{ meta.limpieza.ceros_imputados.glucosa }} en glucosa,
+          {{ meta.limpieza.ceros_imputados.presion_arterial }} en presión arterial y
+          {{ meta.limpieza.ceros_imputados.bmi }} en BMI).
+          {% else %}.{% endif %}
+        </span>
+      </li>
+      <li>
+        <span>
+          Filtro por rangos fisiológicos consistentes con el formulario web
+          {% if meta.limpieza %}
+          (solo se descartaron <strong>{{ meta.limpieza.fuera_rango_eliminados }}</strong> registros fuera de rango extremo, preservando adultos mayores y casos reales de alto riesgo metabólico).
+          {% else %}.{% endif %}
+        </span>
+      </li>
+      <li>
+        <span>Variables de entrada estandarizadas con <code>StandardScaler</code>: edad, BMI, glucosa y presión arterial diastólica.</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- Band 2: Selection of k (Full-Bleed Dark Obsidian Band) -->
+<section class="band band-dark" id="justificacion">
+  <div class="editorial-container reveal">
+    <div class="section-header-row" style="border-bottom-color: var(--color-hairline-dark);">
+      <div>
+        <span class="section-kicker">02 · Evaluación de particiones</span>
+        <h2 class="heading-whisper">Justificación de k</h2>
+      </div>
+      <span class="ayuda">Rango evaluado: k = 2 a 10</span>
+    </div>
+
+    <figure class="gallery-plate">
+      <img src="{{ url_for('static', filename='img/codo_silueta.png') }}"
+           alt="Método del codo, coeficiente de silueta e índice Davies-Bouldin para k de 2 a 10">
+    </figure>
+
+    <div class="table-scroll" style="margin-bottom: 32px;">
+      <table class="tabla-clinica">
+        <thead>
+          <tr>
+            <th>k</th>
+            <th class="num">Inercia</th>
+            <th class="num">Silueta</th>
+            <th class="num">Davies-Bouldin</th>
+            <th class="num">Calinski-Harabasz</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in meta.tabla_k %}
+          <tr class="{{ 'fila-actual' if t.k == meta.k_final }}">
+            <td>k = {{ t.k }}</td>
+            <td class="num">{{ t.inercia }}</td>
+            <td class="num">{{ t.silueta }}</td>
+            <td class="num">{{ t.davies_bouldin }}</td>
+            <td class="num">{{ t.calinski_harabasz }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="nota">
+      La inercia desciende de forma suave sin un codo agudo. La silueta alcanza su máximo en k = 2
+      ({{ meta.tabla_k[0].silueta }}), lo que solo dividiría a la población en bajo y alto riesgo.
+      Se eligió k = {{ meta.k_final }} para diferenciar cuatro perfiles clínicos accionables mientras el índice
+      Davies-Bouldin mejora frente a k = 2 y k = 3 ({{ meta.davies_bouldin_final }} vs {{ meta.tabla_k[0].davies_bouldin }}).
+      Como los biomarcadores metabólicos varían de forma continua y presentan traslape natural
+      (silueta = {{ meta.silueta_final }}), el sistema complementa cada asignación con la distancia al centroide
+      y la proyección PCA del paciente.
+    </p>
+  </div>
+</section>
+
+<!-- Band 3: Discovered Profiles & Post-hoc Audit (Paper) -->
+<section class="band band-light" id="perfiles">
+  <div class="editorial-container reveal">
+    <div class="section-header-row">
+      <div>
+        <span class="section-kicker">03 · Centroides en unidades originales</span>
+        <h2 class="heading-whisper">Perfiles descubiertos</h2>
+      </div>
+      <span class="ayuda">Tabla comparativa de centroides</span>
+    </div>
+
+    <div class="table-scroll">
+      <table class="tabla-clinica">
+        <thead>
+          <tr>
+            <th>Perfil</th>
+            <th class="num">Pacientes</th>
+            <th class="num">% cohorte</th>
+            <th class="num">Edad</th>
+            <th class="num">BMI</th>
+            <th class="num">Glucosa</th>
+            <th class="num">Presión diastólica</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in meta.resumen %}
+          <tr>
+            <td><span class="punto" style="background: {{ COLORES[r.perfil] }}"></span>{{ r.perfil }}</td>
+            <td class="num">{{ r.pacientes }}</td>
+            <td class="num">{{ '%.1f' % r.porcentaje }} %</td>
+            <td class="num">{{ r.edad }}</td>
+            <td class="num">{{ r.bmi }}</td>
+            <td class="num">{{ r.glucosa }}</td>
+            <td class="num">{{ r.presion_arterial }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="ayuda" style="margin-top: 14px;">Promedios de cada centroide en unidades originales: años, kg/m², mg/dL y mm Hg.</p>
+
+    <div class="aviso-posthoc">
+      <strong>Auditoría externa post-hoc (referencia académica):</strong>
+      Aunque la columna <code>outcome</code> se descartó antes de cargar a MySQL y <strong>nunca</strong> intervino en el
+      entrenamiento, al revisar a posteriori los clústeres descubiertos la prevalencia observada crece de forma
+      monótona conforme sube el nivel de seguimiento:
+      {% for r in meta.resumen %}
+        <strong>{{ r.perfil }}</strong> ({{ '%.1f' % r.prevalencia_posthoc }} %){% if not loop.last %} &rarr; {% endif %}
+      {% endfor %}.
+    </div>
+  </div>
+</section>
+
+<!-- Band 4: PCA Projection (Paper, Asymmetric Editorial Split) -->
+<hr class="editorial-rule">
+<section class="band band-light" id="proyeccion-pca">
+  <div class="editorial-container reveal">
+    <div class="section-header-row">
+      <div>
+        <span class="section-kicker">04 · Reducción de dimensionalidad</span>
+        <h2 class="heading-whisper">Proyección de los clústeres</h2>
+      </div>
+      <a href="{{ url_for('index') }}" class="pill-btn pill-btn--ghost-light pill-btn--sm">
+        Evaluar nuevo paciente &rarr;
+      </a>
+    </div>
+
+    <div class="pca-split">
+      <figure class="gallery-plate" style="margin-bottom: 0;">
+        <img src="{{ url_for('static', filename='img/pca_clusters.png') }}"
+             alt="Proyección PCA en dos dimensiones de los cuatro clústeres">
+      </figure>
+
+      <div>
+        <h3 class="heading-raleway" style="margin-bottom: 18px;">
+          {{ '%.1f' % meta.varianza_total_pca }} % de varianza retenida en dos componentes
+        </h3>
+        <p class="nota">
+          PCA con dos componentes (<code>n_components=2</code>), aplicado únicamente para proyección y visualización:
+          retiene <strong>{{ '%.1f' % meta.varianza_total_pca }} %</strong> de la varianza total
+          ({{ '%.1f' % meta.varianza_pca[0] }} % en PC1 y {{ '%.1f' % meta.varianza_pca[1] }} % en PC2).
+          El algoritmo K-Means se entrena y evalúa sobre las cuatro variables estandarizadas completas.
+        </p>
+
+        <div class="pca-variance-stats">
+          <div>
+            <span class="dato-etq">Componente PC1</span>
+            <span class="heading-anchor">{{ '%.1f' % meta.varianza_pca[0] }}%</span>
+          </div>
+          <div>
+            <span class="dato-etq">Componente PC2</span>
+            <span class="heading-anchor">{{ '%.1f' % meta.varianza_pca[1] }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+</file>
+
+</files>
