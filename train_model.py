@@ -124,7 +124,7 @@ def justificar_k(X, rango=range(2, 11)):
         dbis.append(float(davies_bouldin_score(X, km.labels_)))
         chis.append(float(calinski_harabasz_score(X, km.labels_)))
 
-    fig, ax = plt.subplots(1, 3, figsize=(13.5, 4.2))
+    fig, ax = plt.subplots(1, 2, figsize=(13.5, 4.2))
     ax[0].plot(ks, inercias, "o-", color=TEAL, lw=2)
     ax[0].axvline(K_FINAL, color="#B3261E", ls="--", lw=1.2)
     ax[0].set(title="Método del Codo (Inercia)", xlabel="k", ylabel="Inercia (menor es mejor)")
@@ -133,9 +133,9 @@ def justificar_k(X, rango=range(2, 11)):
     ax[1].axvline(K_FINAL, color="#B3261E", ls="--", lw=1.2)
     ax[1].set(title="Coeficiente de Silueta", xlabel="k", ylabel="Silueta (mayor es mejor)")
 
-    ax[2].plot(ks, dbis, "^-", color=TEAL, lw=2)
-    ax[2].axvline(K_FINAL, color="#B3261E", ls="--", lw=1.2)
-    ax[2].set(title="Índice Davies-Bouldin", xlabel="k", ylabel="DBI (menor es mejor)")
+    # ax[2].plot(ks, dbis, "^-", color=TEAL, lw=2)
+    # ax[2].axvline(K_FINAL, color="#B3261E", ls="--", lw=1.2)
+    # ax[2].set(title="Índice Davies-Bouldin", xlabel="k", ylabel="DBI (menor es mejor)")
 
     for a in ax:
         a.grid(alpha=0.25)
