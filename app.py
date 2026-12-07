@@ -3,7 +3,6 @@ import io
 import json
 import math
 import os
-import re
 from datetime import datetime
 
 import joblib
@@ -12,13 +11,18 @@ import pandas as pd
 from flask import Flask, Response, redirect, render_template, request, url_for
 
 from config import (
+    CAMPOS_ENTRADA,
     COLORES_PERFIL,
     ETIQUETAS,
     FEATURES,
+    FOLIO_DIGITOS,
+    FOLIO_PREFIJO,
     MODELS_DIR,
     PERFILES_ORDEN,
     PRESETS,
+    RANGO_IMC_CALCULADO,
     RANGOS,
+    RANGOS_ENTRENAMIENTO,
     UNIDADES,
 )
 import db
@@ -26,7 +30,6 @@ from db import DatabaseUnavailableError
 
 app = Flask(__name__)
 
-_FOLIO_RE = re.compile(r"^[A-Za-z0-9\-_.\s]{1,40}$")
 _TOLERANCIA_COMPARATIVA = {
     "edad": 3.0,
     "bmi": 1.5,
@@ -75,21 +78,10 @@ def ensure_db():
 
 
 def validar(form):
-    """Devuelve (valores, errores) con validación de rangos fisiológicos y folio opcional."""
+    """Devuelve (valores, errores). Valida los campos de entrada y calcula el BMI."""
     valores, errores = {}, {}
 
-    folio_raw = " ".join((form.get("folio") or "").strip().split())
-    if folio_raw:
-        if len(folio_raw) > 40:
-            errores["folio"] = "El folio no puede superar 40 caracteres."
-        elif not _FOLIO_RE.match(folio_raw):
-            errores["folio"] = "Usa solo letras, números, espacios, guiones o puntos."
-        else:
-            valores["folio"] = folio_raw
-    else:
-        valores["folio"] = None
-
-    for campo in FEATURES:
+    for campo in CAMPOS_ENTRADA:
         raw = (form.get(campo) or "").strip().replace(",", ".")
         lo, hi = RANGOS[campo]
         if not raw:
@@ -107,7 +99,41 @@ def validar(form):
 
     if "edad" in valores and not valores["edad"].is_integer():
         errores["edad"] = "La edad debe ser un número entero."
+
+    # BMI calculado: peso (kg) / estatura (m)^2
+    if "peso_kg" in valores and "estatura_cm" in valores:
+        bmi = calcular_bmi(valores["peso_kg"], valores["estatura_cm"])
+        lo, hi = RANGO_IMC_CALCULADO
+        if not (lo <= bmi <= hi):
+            errores["peso_kg"] = (
+                f"Con esa estatura el IMC resultante ({bmi:.1f}) no es realista. "
+                "Revisa peso y estatura."
+            )
+        else:
+            valores["bmi"] = bmi
     return valores, errores
+
+
+def calcular_bmi(peso_kg, estatura_cm):
+    """IMC = peso (kg) / estatura (m)^2, redondeado a 2 decimales."""
+    estatura_m = float(estatura_cm) / 100.0
+    return round(float(peso_kg) / (estatura_m ** 2), 2)
+
+
+def avisos_fuera_de_rango(valores):
+    """Lista de biomarcadores fuera del rango con el que se entrenó el modelo."""
+    avisos = []
+    for f in FEATURES:
+        lo, hi = RANGOS_ENTRENAMIENTO[f]
+        v = float(valores[f])
+        if v < lo or v > hi:
+            avisos.append({
+                "etiqueta": ETIQUETAS[f],
+                "valor": int(v) if f == "edad" else round(v, 1),
+                "unidad": UNIDADES[f],
+                "rango": f"{lo:g} a {hi:g}",
+            })
+    return avisos
 
 
 def proyectar_pca(valores):
@@ -177,6 +203,7 @@ def enriquecer_resultado(fila, pca_point=None):
         "posicion": posicion,
         "pca": pca_point or proyectar_pca(fila),
         "comparativa": comparativa_centroide(fila, perfil),
+        "avisos_rango": avisos_fuera_de_rango(fila),
     }
 
 
@@ -187,11 +214,13 @@ def guardar(valores, cluster, perfil, distancia):
         with conn.cursor() as cur:
             cur.execute(
                 """INSERT INTO historial_segmentacion
-                   (folio,edad,bmi,glucosa,presion_arterial,cluster,perfil,distancia_centroide)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+                   (edad,peso_kg,estatura_cm,bmi,glucosa,presion_arterial,
+                    cluster,perfil,distancia_centroide)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                 (
-                    valores.get("folio"),
                     int(valores["edad"]),
+                    valores["peso_kg"],
+                    valores["estatura_cm"],
                     valores["bmi"],
                     valores["glucosa"],
                     valores["presion_arterial"],
@@ -201,6 +230,11 @@ def guardar(valores, cluster, perfil, distancia):
                 ),
             )
             nuevo_id = cur.lastrowid
+            # Folio automático derivado del id (único por construcción)
+            cur.execute(
+                "UPDATE historial_segmentacion SET folio=%s WHERE id=%s",
+                (f"{FOLIO_PREFIJO}-{nuevo_id:0{FOLIO_DIGITOS}d}", nuevo_id),
+            )
         conn.commit()
         return nuevo_id
     finally:
@@ -372,8 +406,10 @@ def evaluar():
         # Degradación elegante: muestra el perfil calculado aunque MySQL no esté disponible
         fila_temporal = {
             "id": None,
-            "folio": valores.get("folio"),
+            "folio": None,  # se genera al guardar en la base de datos
             "edad": int(valores["edad"]),
+            "peso_kg": valores["peso_kg"],
+            "estatura_cm": valores["estatura_cm"],
             "bmi": valores["bmi"],
             "glucosa": valores["glucosa"],
             "presion_arterial": valores["presion_arterial"],
@@ -416,7 +452,7 @@ def exportar_historial():
         try:
             with conn.cursor() as cur:
                 cur.execute(
-                    f"SELECT id, folio, fecha, edad, bmi, glucosa, presion_arterial, "
+                    f"SELECT id, folio, fecha, edad, peso_kg, estatura_cm, bmi, glucosa, presion_arterial, "
                     f"cluster, perfil, distancia_centroide "
                     f"FROM historial_segmentacion{where_sql} ORDER BY id DESC",
                     params,
@@ -431,7 +467,7 @@ def exportar_historial():
     buffer.write("\ufeff")  # BOM UTF-8 para compatibilidad con Excel en español
     writer = csv.writer(buffer)
     writer.writerow([
-        "ID", "Folio", "Fecha", "Edad", "BMI", "Glucosa",
+        "ID", "Folio", "Fecha", "Edad", "Peso_kg", "Estatura_cm", "BMI", "Glucosa",
         "Presion_Diastolica", "Cluster", "Perfil", "Distancia_Centroide",
     ])
     for f in filas:
@@ -441,6 +477,8 @@ def exportar_historial():
             f.get("folio") or "",
             fecha_txt,
             f["edad"],
+            f.get("peso_kg") if f.get("peso_kg") is not None else "",
+            f.get("estatura_cm") if f.get("estatura_cm") is not None else "",
             f["bmi"],
             f["glucosa"],
             f["presion_arterial"],

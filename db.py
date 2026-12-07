@@ -8,7 +8,7 @@ except ImportError:  # pragma: no cover - permite ejecutar pruebas o --sin-mysql
         pass
 
 
-from config import DB_CONFIG, SCHEMA_SQL
+from config import DB_CONFIG, FOLIO_DIGITOS, FOLIO_PREFIJO, SCHEMA_SQL
 
 
 class DatabaseUnavailableError(RuntimeError):
@@ -43,20 +43,41 @@ def init_schema():
                 if sql:
                     cur.execute(sql)
 
-            # Migración segura para instalaciones previas sin la columna `folio`
-            cur.execute(
-                """SELECT COUNT(*) AS n
-                   FROM information_schema.COLUMNS
-                   WHERE TABLE_SCHEMA = %s
-                     AND TABLE_NAME = 'historial_segmentacion'
-                     AND COLUMN_NAME = 'folio'""",
-                (DB_CONFIG["database"],),
-            )
-            if cur.fetchone()["n"] == 0:
+            # Migraciones seguras para instalaciones previas
+            def columna_existe(nombre):
+                cur.execute(
+                    """SELECT COUNT(*) AS n
+                       FROM information_schema.COLUMNS
+                       WHERE TABLE_SCHEMA = %s
+                         AND TABLE_NAME = 'historial_segmentacion'
+                         AND COLUMN_NAME = %s""",
+                    (DB_CONFIG["database"], nombre),
+                )
+                return cur.fetchone()["n"] > 0
+
+            if not columna_existe("folio"):
                 cur.execute(
                     "ALTER TABLE historial_segmentacion "
                     "ADD COLUMN folio VARCHAR(40) NULL DEFAULT NULL AFTER id"
                 )
+            if not columna_existe("peso_kg"):
+                cur.execute(
+                    "ALTER TABLE historial_segmentacion "
+                    "ADD COLUMN peso_kg DECIMAL(5,1) NULL DEFAULT NULL AFTER edad"
+                )
+            if not columna_existe("estatura_cm"):
+                cur.execute(
+                    "ALTER TABLE historial_segmentacion "
+                    "ADD COLUMN estatura_cm DECIMAL(4,1) NULL DEFAULT NULL AFTER peso_kg"
+                )
+
+            # Registros anteriores sin folio: se les asigna uno automático basado en el id
+            cur.execute(
+                "UPDATE historial_segmentacion "
+                "SET folio = CONCAT(%s, '-', LPAD(id, %s, '0')) "
+                "WHERE folio IS NULL OR folio = ''",
+                (FOLIO_PREFIJO, FOLIO_DIGITOS),
+            )
         conn.commit()
     except MySQLError as exc:
         raise DatabaseUnavailableError(f"Error al inicializar el esquema MySQL: {exc}") from exc

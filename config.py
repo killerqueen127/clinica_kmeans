@@ -17,16 +17,39 @@ SCHEMA_SQL = os.path.join(BASE_DIR, "schema.sql")
 
 FEATURES = ["edad", "bmi", "glucosa", "presion_arterial"]
 
-# Rangos fisiológicos aceptados tanto en limpieza como en el formulario (min, max)
-RANGOS = {
+# Rangos usados SOLO para limpiar el dataset de entrenamiento (train_model.py).
+# No se modifican para que el modelo entrenado siga siendo el mismo.
+RANGOS_ENTRENAMIENTO = {
     "edad": (18, 90),
     "bmi": (12.0, 60.0),
     "glucosa": (50.0, 300.0),
     "presion_arterial": (40.0, 140.0),
 }
 
+# Campos que el usuario captura en el formulario. El BMI ya no se captura:
+# se calcula con peso y estatura y se envía al modelo como antes.
+CAMPOS_ENTRADA = ["edad", "peso_kg", "estatura_cm", "glucosa", "presion_arterial"]
+
+# Rangos aceptados por el formulario (min, max) — ampliados respecto al entrenamiento
+RANGOS = {
+    "edad": (18, 110),
+    "peso_kg": (20.0, 350.0),
+    "estatura_cm": (100.0, 230.0),
+    "glucosa": (50.0, 600.0),
+    "presion_arterial": (40.0, 200.0),
+}
+
+# Límites de sanidad para el IMC calculado (evita combinaciones peso/estatura absurdas)
+RANGO_IMC_CALCULADO = (10.0, 100.0)
+
+# El folio se genera automáticamente al guardar: PREFIJO-000123 (según el id)
+FOLIO_PREFIJO = "PAC"
+FOLIO_DIGITOS = 6
+
 ETIQUETAS = {
     "edad": "Edad",
+    "peso_kg": "Peso",
+    "estatura_cm": "Estatura",
     "bmi": "Índice de masa corporal (BMI)",
     "glucosa": "Glucosa en sangre",
     "presion_arterial": "Presión arterial diastólica",
@@ -34,6 +57,8 @@ ETIQUETAS = {
 
 UNIDADES = {
     "edad": "años",
+    "peso_kg": "kg",
+    "estatura_cm": "cm",
     "bmi": "kg/m²",
     "glucosa": "mg/dL",
     "presion_arterial": "mm Hg",
@@ -107,9 +132,10 @@ PERFILES_META = {
 }
 
 # Casos clínicos de prueba rápida (verificados contra el modelo K-Means)
+# (peso y estatura elegidos para que el IMC resultante coincida con el caso original)
 PRESETS = [
-    {"etiqueta": "Óptimo", "folio": "DEMO-01", "edad": 24, "bmi": 22.4, "glucosa": 88, "presion_arterial": 64},
-    {"etiqueta": "Hipertensivo", "folio": "DEMO-02", "edad": 31, "bmi": 35.5, "glucosa": 102, "presion_arterial": 82},
-    {"etiqueta": "Glucémico", "folio": "DEMO-03", "edad": 54, "bmi": 29.8, "glucosa": 138, "presion_arterial": 80},
-    {"etiqueta": "Prioritario", "folio": "DEMO-04", "edad": 35, "bmi": 39.5, "glucosa": 172, "presion_arterial": 82},
+    {"etiqueta": "Óptimo", "edad": 24, "peso_kg": 64.7, "estatura_cm": 170, "glucosa": 88, "presion_arterial": 64},
+    {"etiqueta": "Hipertensivo", "edad": 31, "peso_kg": 108.7, "estatura_cm": 175, "glucosa": 102, "presion_arterial": 82},
+    {"etiqueta": "Glucémico", "edad": 54, "peso_kg": 76.3, "estatura_cm": 160, "glucosa": 138, "presion_arterial": 80},
+    {"etiqueta": "Prioritario", "edad": 35, "peso_kg": 107.5, "estatura_cm": 165, "glucosa": 172, "presion_arterial": 82},
 ]

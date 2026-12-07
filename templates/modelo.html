@@ -93,7 +93,7 @@
       </li>
       <li>
         <span>
-          Filtro por rangos fisiológicos consistentes con el formulario web
+          Filtro por rangos fisiológicos de entrenamiento
           {% if meta.limpieza %}
           (solo se descartaron <strong>{{ meta.limpieza.fuera_rango_eliminados }}</strong> registros fuera de rango extremo, preservando adultos mayores y casos reales de alto riesgo metabólico).
           {% else %}.{% endif %}
@@ -186,7 +186,7 @@
         <tbody>
           {% for r in meta.resumen %}
           <tr>
-            <td><span class="punto" style="background: {{ COLORES[r.perfil] }}"></span>{{ r.perfil }}</td>
+            <td><span class="punto" style="--color-punto: {{ COLORES.get(nombre, '#6d6d6d') }}; background: var(--color-punto);"></span>{{ nombre }}</td>
             <td class="num">{{ r.pacientes }}</td>
             <td class="num">{{ '%.1f' % r.porcentaje }} %</td>
             <td class="num">{{ r.edad }}</td>
